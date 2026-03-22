@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Python ITS Reviewer</title>
+<style>
+/* ═══ GMETRIX-STYLE EXAM INTERFACE ═══ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f5;
+  --header:#1a3a5c;
+  --header-text:#fff;
+  --card:#fff;
+  --card-border:#d0d7de;
+  --card-shadow:0 1px 4px rgba(0,0,0,.1);
+  --text:#1a1a2e;
+  --muted:#555e6d;
+  --muted2:#8a94a6;
+  --accent:#0066cc;
+  --accent-hover:#0052a3;
+  --green:#1a7340;
+  --green-bg:#eaf5ee;
+  --green-border:#68b885;
+  --red:#c0392b;
+  --red-bg:#fdf0ee;
+  --red-border:#e8a49c;
+  --yellow:#7d5a00;
+  --yellow-bg:#fef9e7;
+  --yellow-border:#f0c040;
+  --orange:#cc5500;
+  --opt-bg:#f8f9fa;
+  --opt-border:#cdd1d8;
+  --opt-hover-bg:#e8f0fb;
+  --opt-hover-border:#0066cc;
+  --code-bg:#1e1e2e;
+  --code-text:#cdd6f4;
+  --mono:"Consolas","Courier New",monospace;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:16px}
+
+/* ═══ HEADER ═══ */
+.hdr{background:var(--header);color:var(--header-text);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.logo{font-weight:700;font-size:15px;letter-spacing:.01em;display:flex;align-items:center;gap:9px}
+.logo-badge{background:#fff;color:var(--header);border-radius:5px;padding:2px 7px;font-size:11px;font-weight:800;letter-spacing:.04em}
+.hdr-pills{display:flex;gap:8px;align-items:center}
+.pill{font-size:11px;padding:3px 11px;border-radius:20px;font-weight:600;font-family:var(--mono)}
+.pill-y{background:rgba(255,200,0,.2);border:1px solid rgba(255,200,0,.5);color:#ffd700}
+.pill-g{background:rgba(100,220,130,.2);border:1px solid rgba(100,220,130,.4);color:#7defa0}
+
+/* ═══ VIEWS ═══ */
+.view{display:none}.view.active{display:block}
+
+/* ═══ HOME ═══ */
+.home{max-width:900px;margin:32px auto;padding:0 20px}
+.home-hero{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:32px;margin-bottom:20px;box-shadow:var(--card-shadow);text-align:center}
+.home-hero h1{font-size:24px;font-weight:700;color:var(--header);margin-bottom:8px}
+.home-hero p{color:var(--muted);font-size:13px;line-height:1.6}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-box{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:16px;text-align:center;box-shadow:var(--card-shadow)}
+.stat-n{font-size:28px;font-weight:700;font-family:var(--mono);color:var(--accent)}
+.stat-l{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.mode-card{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:20px;cursor:pointer;transition:.18s;box-shadow:var(--card-shadow)}
+.mode-card:hover{border-color:var(--accent);box-shadow:0 2px 10px rgba(0,102,204,.15);transform:translateY(-1px)}
+.mc-icon{font-size:22px;margin-bottom:10px}
+.mc-title{font-size:13px;font-weight:700;margin-bottom:5px;color:var(--header)}
+.mc-desc{font-size:11.5px;color:var(--muted);line-height:1.6}
+.mc-tags{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;background:#e8f0fb;border:1px solid #c2d8f5;color:var(--accent);font-weight:600}
+.hist-wrap{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:16px;box-shadow:var(--card-shadow);text-align:center}
+.hist-lbl{font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.hist-bar{display:flex;gap:3px;align-items:flex-end;height:32px;justify-content:center}
+.hcol{width:12px;border-radius:2px 2px 0 0;min-height:3px;position:relative;cursor:default;transition:.15s}
+.hcol:hover{opacity:.8}
+.hcol:hover::after{content:attr(data-t);position:absolute;bottom:110%;left:50%;transform:translateX(-50%);background:var(--header);border-radius:5px;padding:3px 8px;font-size:10px;white-space:nowrap;z-index:10;color:#fff;font-weight:600}
+
+/* ═══ SETUP ═══ */
+.setup-wrap{max-width:520px;margin:40px auto;padding:0 20px}
+.setup-card{background:var(--card);border:1px solid var(--card-border);border-radius:10px;overflow:hidden;box-shadow:var(--card-shadow);margin-bottom:16px}
+.setup-title{font-size:18px;font-weight:700;color:var(--header);margin-bottom:20px}
+.prow{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;gap:12px;border-bottom:1px solid var(--card-border)}
+.prow:last-child{border-bottom:none}
+.prow-lbl{font-size:13px;font-weight:600;color:var(--text)}
+.prow-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.seg{display:flex;gap:4px}
+.sbtn{padding:5px 14px;background:var(--opt-bg);border:1px solid var(--opt-border);border-radius:6px;font-size:12px;font-family:var(--font);color:var(--muted);cursor:pointer;transition:.15s;font-weight:500}
+.sbtn:hover{background:var(--opt-hover-bg);border-color:var(--accent);color:var(--accent)}
+.sbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.tog{width:40px;height:22px;border-radius:11px;background:#ccc;cursor:pointer;position:relative;transition:.2s;flex-shrink:0;border:none}
+.tog.on{background:var(--accent)}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on::after{transform:translateX(18px)}
+
+/* ═══ QUIZ LAYOUT - FIXED UNIFORM SIZE ═══ */
+.quiz-wrap{
+  max-width:1060px;
+  margin:0 auto;
+  padding:16px 20px;
+  height:calc(100vh - 52px);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.exam-layout{
+  display:grid;
+  grid-template-columns:1fr 260px;
+  gap:16px;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+.exam-main{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+}
+
+/* ═══ PROGRESS BAR ═══ */
+.exam-topbar{
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:8px;
+  padding:12px 20px;
+  margin-bottom:14px;
+  box-shadow:var(--card-shadow);
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-shrink:0;
+}
+.exam-qnum{font-size:15px;font-weight:700;color:var(--header);white-space:nowrap}
+.prog-wrap{flex:1}
+.prog{height:8px;background:#e0e6ee;border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),#3399ff);border-radius:10px;transition:.4s}
+.prog-label{font-size:10px;color:var(--muted);margin-top:3px;text-align:right}
+.timer-box{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:16px;font-weight:700;color:var(--header);background:#f0f6ff;border:1px solid #c2d8f5;border-radius:6px;padding:6px 14px;white-space:nowrap}
+
+/* ═══ QUESTION CARD - FIXED HEIGHT ═══ */
+.qcard{
+  background:var(--card);
+  border:1px solid var(--card-border);
+  border-radius:10px;
+  box-shadow:var(--card-shadow);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+}
+.qcard-body{
+  padding:24px 28px;
+  overflow-y:auto;
+  flex:1;
+  min-height:0;
+  scrollbar-width:thin;
+  scrollbar-color:var(--opt-border) transparent;
+}
+.qcard-body::-webkit-scrollbar{width:5px}
+.qcard-body::-webkit-scrollbar-track{background:transparent}
+.qcard-body::-webkit-scrollbar-thumb{background:var(--opt-border);border-radius:10px}
+.qcard-body::after{
+  content:'';
+  display:block;
+  height:8px;
+}
+.qcard-header{background:linear-gradient(135deg,var(--header) 0%,#1e4d7a 100%);padding:14px 22px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.qnum-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:4px 12px;font-size:13px;font-weight:700;color:#fff;font-family:var(--mono)}
+.qtopic-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:12px;color:rgba(255,255,255,.9);font-weight:600}
+.qtype-badge{margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;font-size:10px;color:rgba(255,255,255,.9)}
+.qsrc-badge{font-size:10px;color:rgba(255,255,255,.6);font-weight:500}
+
+.qtext{font-size:15px;line-height:1.8;color:var(--text);margin-bottom:16px}
+.qtext p{margin-bottom:8px}
+.qtext p:last-child{margin-bottom:0}
+
+/* ═══ CODE BLOCK ═══ */
+.code-wrap{background:var(--code-bg);border-radius:8px;margin:10px 0;overflow:hidden;font-family:var(--mono);border:1px solid #333}
+.code-hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#161625;border-bottom:1px solid #333}
+.code-dots{display:flex;gap:5px}
+.dot{width:10px;height:10px;border-radius:50%}
+.dr{background:#ff5f57}.dy{background:#ffbd2e}.dg{background:#28c840}
+.code-lang{font-size:10px;color:#888;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.code-body{padding:16px 18px;font-size:14px;line-height:1.85;color:var(--code-text);overflow-x:auto;white-space:pre}
+.kw{color:#cba6f7}.fn{color:#89b4fa}.st{color:#a6e3a1}.nm{color:#fab387}.cm{color:#585b70}
+
+/* ═══ INLINE CODE DROPDOWN ═══ */
+.idd select{background:#2a2a3e;border:2px solid #0066cc;color:#89b4fa;font-family:var(--mono);font-size:13px;border-radius:4px;padding:3px 10px;cursor:pointer;appearance:none;-webkit-appearance:none;min-width:100px;vertical-align:middle}
+.idd select.ok{border-color:#40a060;color:#a6e3a1;background:#1a2e1a}
+.idd select.err{border-color:#c0392b;color:#f38ba8;background:#2e1a1a}
+
+/* ═══ MC OPTIONS ═══ */
+.mc-list{display:flex;flex-direction:column;gap:10px}
+.mc-opt{display:flex;align-items:flex-start;gap:0;padding:0;background:var(--opt-bg);border:2px solid var(--opt-border);border-radius:8px;cursor:pointer;transition:.15s;width:100%;text-align:left;overflow:hidden;font-size:15px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
+.mc-opt:hover:not(:disabled){border-color:var(--accent);background:var(--opt-hover-bg)}
+.mc-key{min-width:48px;height:100%;padding:14px 0;background:#e8ecf1;border-right:2px solid var(--opt-border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:var(--muted);transition:.15s;align-self:stretch}
+.mc-opt:hover:not(:disabled) .mc-key{background:var(--opt-hover-bg);border-right-color:var(--accent);color:var(--accent)}
+.mc-text{padding:14px 18px;flex:1}
+.mc-opt.ok{border-color:var(--green-border)!important;background:var(--green-bg)!important}
+.mc-opt.ok .mc-key{background:#c8ecd5;border-right-color:var(--green-border);color:var(--green)}
+.mc-opt.err{border-color:var(--red-border)!important;background:var(--red-bg)!important}
+.mc-opt.err .mc-key{background:#f5c6c2;border-right-color:var(--red-border);color:var(--red)}
+.mc-opt.show-ans{border-color:var(--green-border)!important;background:var(--green-bg)!important}
+.mc-opt.show-ans .mc-key{background:#c8ecd5;border-right-color:var(--green-border);color:var(--green)}
+
+/* ═══ CHECKBOX OPTIONS ═══ */
+.cb-list{display:flex;flex-direction:column;gap:8px}
+.cb-opt{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;background:var(--opt-bg);border:2px solid var(--opt-border);border-radius:8px;cursor:pointer;transition:.15s;font-size:15px;line-height:1.7;white-space:pre-wrap;color:var(--text)}
+.cb-opt input[type=checkbox]{width:18px;height:18px;flex-shrink:0;margin-top:3px;cursor:pointer;accent-color:var(--accent)}
+.cb-opt:hover{border-color:var(--accent);background:var(--opt-hover-bg)}
+.cb-opt.sel{border-color:var(--accent);background:var(--opt-hover-bg)}
+.cb-opt.ok{border-color:var(--green-border)!important;background:var(--green-bg)!important;color:var(--green)}
+.cb-opt.err{border-color:var(--red-border)!important;background:var(--red-bg)!important;color:var(--red)}
+.cb-opt.missed{border-color:var(--green-border)!important;background:var(--green-bg)!important;color:var(--green)}
+
+/* ═══ TRUE/FALSE TABLE ═══ */
+.tf-table{width:100%;border-collapse:collapse;font-size:15px;margin-bottom:8px;border:1px solid var(--card-border);border-radius:8px;overflow:hidden}
+.tf-table thead{background:#f0f4f8}
+.tf-table th{padding:11px 16px;font-size:13px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--card-border);text-transform:uppercase;letter-spacing:.04em}
+.tf-table th:first-child{text-align:left}
+.tf-table th:not(:first-child){text-align:center;width:110px}
+.tf-table td{padding:14px 16px;border-bottom:1px solid #eaecef;color:var(--text)}
+.tf-table td:not(:first-child){text-align:center}
+.tf-table tr:last-child td{border-bottom:none}
+.tf-table tr.ok td{background:#edf7f1}
+.tf-table tr.err td{background:#fdf0ee}
+input[type=radio].tfr{width:18px;height:18px;cursor:pointer;accent-color:var(--accent)}
+
+/* ═══ DROPDOWN GRID ═══ */
+.dd-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.dd-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;background:var(--opt-bg);border:1px solid var(--opt-border);border-radius:8px;flex-wrap:wrap}
+.dd-row-lbl{font-size:15px;flex:1;min-width:160px;color:var(--text)}
+.dd-sel{background:#fff;border:2px solid var(--opt-border);border-radius:6px;color:var(--text);font-family:var(--font);font-size:14px;padding:9px 12px;cursor:pointer;min-width:200px;transition:.15s}
+.dd-sel:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,102,204,.15)}
+.dd-sel.ok{border-color:var(--green-border);background:#edf7f1;color:var(--green)}
+.dd-sel.err{border-color:var(--red-border);background:var(--red-bg);color:var(--red)}
+
+/* ═══ TOKEN DRAG ═══ */
+.tok-wrap{display:flex;flex-direction:column;gap:12px}
+.tok-lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px}
+.tok-pool{display:flex;gap:8px;flex-wrap:wrap;padding:14px;background:#f5f7fa;border:2px dashed var(--opt-border);border-radius:8px;min-height:58px}
+.tok{padding:8px 16px;background:#fff;border:2px solid var(--opt-border);border-radius:6px;font-family:var(--mono);font-size:14px;cursor:grab;user-select:none;color:var(--text);transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tok:hover{border-color:var(--accent);background:var(--opt-hover-bg);color:var(--accent)}
+.tok:active{cursor:grabbing}
+.tok.dragging{opacity:.3;border-style:dashed}
+.tok.ok{border-color:var(--green-border);background:var(--green-bg);color:var(--green)}
+.tok.err{border-color:var(--red-border);background:var(--red-bg);color:var(--red)}
+.eq-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 18px;background:var(--code-bg);border-radius:8px;font-family:var(--mono);font-size:15px;border:1px solid #333}
+.eq-pre{color:#cdd6f4;font-weight:600}
+.tok-slot{min-width:64px;min-height:40px;padding:4px 8px;background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.25);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.tok-slot.over{border-color:#89b4fa;background:rgba(137,180,250,.15)}
+
+/* ═══ DRAG ORDER ═══ */
+.drag-wrap{display:flex;gap:16px;flex-wrap:wrap}
+.drag-src,.drag-tgt{flex:1;min-width:200px}
+.drag-lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.drag-pool{display:flex;flex-direction:column;gap:5px;min-height:48px}
+.drag-item{padding:12px 16px;background:#fff;border:2px solid var(--opt-border);border-radius:7px;font-family:var(--mono);font-size:14px;cursor:grab;user-select:none;color:var(--text);transition:.15s;display:flex;align-items:flex-start;gap:10px;line-height:1.6;white-space:pre-wrap;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.drag-item:hover{border-color:var(--accent);background:var(--opt-hover-bg)}
+.drag-item:active{cursor:grabbing}
+.dh{color:var(--muted2);font-size:12px;flex-shrink:0;padding-top:1px}
+.drag-item.dragging{opacity:.25;border-style:dashed}
+.drag-item.ok{border-color:var(--green-border);background:var(--green-bg);color:var(--green)}
+.drag-item.err{border-color:var(--red-border);background:var(--red-bg);color:var(--red)}
+.drag-slots{display:flex;flex-direction:column;gap:5px}
+.drag-slot{min-height:52px;background:#f5f7fa;border:2px dashed var(--opt-border);border-radius:7px;position:relative;transition:.15s;padding:3px}
+.drag-slot.over{border-color:var(--accent);background:var(--opt-hover-bg)}
+.drag-slot.filled{border-style:solid;border-color:var(--opt-border)}
+.slot-n{position:absolute;top:4px;left:8px;font-size:9px;font-family:var(--mono);color:var(--muted2);pointer-events:none;font-weight:700}
+
+/* ═══ BUTTONS ═══ */
+.btn{padding:10px 20px;border-radius:7px;border:2px solid var(--opt-border);background:#fff;color:var(--text);font-family:var(--font);font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.btn:hover{background:var(--opt-bg);border-color:var(--muted2)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-pri:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn-sub{padding:11px 28px;background:var(--accent);border:none;border-radius:7px;color:#fff;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;transition:.15s;box-shadow:0 2px 6px rgba(0,102,204,.3)}
+.btn-sub:hover:not(:disabled){background:var(--accent-hover)}
+.btn-sub:disabled{opacity:.4;cursor:default}
+.btn-rst{padding:9px 16px;background:#fff;border:2px solid var(--opt-border);border-radius:6px;color:var(--muted);font-family:var(--font);font-size:13px;cursor:pointer;font-weight:600;transition:.15s}
+.btn-rst:hover{color:var(--text);border-color:var(--muted2)}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;flex-shrink:0}
+.btn-danger{background:#fff;border-color:#e8a49c;color:var(--red)}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-warn{background:#fff;border-color:#f0c040;color:var(--yellow)}
+
+/* ═══ FEEDBACK ═══ */
+.fb{display:none;padding:16px 18px;border-radius:8px;font-size:14px;line-height:1.7;margin-top:14px;flex-shrink:0}
+.fb.show{display:block}
+.fb.ok{background:var(--green-bg);border:2px solid var(--green-border);color:var(--green)}
+.fb.err{background:var(--red-bg);border:2px solid var(--red-border);color:var(--red)}
+.fb.partial{background:var(--yellow-bg);border:2px solid var(--yellow-border);color:var(--yellow)}
+.fb strong{font-size:13.5px}
+.fb-preview{margin-top:12px;border-top:2px solid rgba(0,0,0,.08);padding-top:12px}
+.fb-preview-title{font-size:12px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;font-weight:700}
+.fb-code-wrap{background:var(--code-bg);border:1px solid #333;border-radius:8px;overflow:hidden;font-family:var(--mono);font-size:12px}
+.fb-code-hdr{padding:6px 12px;background:#161625;border-bottom:1px solid #333;font-size:9px;color:#888;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.fb-code-body{padding:14px 18px;color:var(--code-text);line-height:1.85;white-space:pre-wrap;font-size:13.5px}
+.fb-ans-correct{display:inline-block;background:rgba(166,227,161,.25);border:1.5px solid #40a060;border-radius:4px;color:#a6e3a1;padding:1px 9px;font-family:var(--mono);font-size:11.5px;font-weight:700}
+.fb-mc-list{display:flex;flex-direction:column;gap:6px}
+.fb-mc-opt{display:flex;align-items:flex-start;gap:0;border-radius:7px;border:2px solid var(--opt-border);background:var(--opt-bg);color:var(--muted);overflow:hidden;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.fb-mc-opt.correct{border-color:var(--green-border)!important;background:var(--green-bg)!important;color:var(--green)!important}
+.fb-mc-key{min-width:44px;padding:12px 0;background:#e8ecf1;border-right:2px solid var(--opt-border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;align-self:stretch}
+.fb-mc-opt.correct .fb-mc-key{background:#c8ecd5;border-right-color:var(--green-border);color:var(--green)}
+.fb-mc-text{padding:12px 16px;flex:1}
+.fb-tf-table{width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid var(--card-border);border-radius:7px;overflow:hidden}
+.fb-tf-table thead{background:#f0f4f8}
+.fb-tf-table th{padding:9px 14px;font-size:12px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--card-border);text-transform:uppercase;letter-spacing:.04em}
+.fb-tf-table th:first-child{text-align:left}
+.fb-tf-table th:not(:first-child){text-align:center;width:80px}
+.fb-tf-table td{padding:11px 14px;border-bottom:1px solid #eaecef;color:var(--text);font-size:14px}
+.fb-tf-table td:not(:first-child){text-align:center}
+.fb-tf-table tr:last-child td{border-bottom:none}
+.fb-tf-table tr.ans-yes td{background:#edf7f1}
+.fb-tf-table tr.ans-no td{background:#fdf9f0}
+.fb-check-correct{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:var(--green);color:#fff;font-size:11px;font-weight:700}
+.fb-check-empty{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;background:#e0e6ee;border:1px solid var(--opt-border)}
+.fb-dd-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--opt-bg);border:1px solid var(--opt-border);border-radius:7px;margin-bottom:5px;flex-wrap:wrap}
+.fb-dd-label{font-size:14px;color:var(--text);flex:1}
+.fb-dd-ans{padding:6px 14px;background:var(--green-bg);border:1.5px solid var(--green-border);border-radius:5px;color:var(--green);font-family:var(--mono);font-size:14px;font-weight:700}
+.fb-drag-slot{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--green-bg);border:1.5px solid var(--green-border);border-radius:7px;margin-bottom:6px}
+.fb-drag-num{font-size:11px;font-family:var(--mono);color:var(--green);font-weight:700;min-width:20px}
+.fb-drag-label{font-family:var(--mono);font-size:14px;color:var(--green);white-space:pre-wrap}
+.fb-cb-opt{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:7px;border:2px solid var(--opt-border);background:var(--opt-bg);color:var(--muted);margin-bottom:6px;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.fb-cb-opt.correct{border-color:var(--green-border)!important;background:var(--green-bg)!important;color:var(--green)!important}
+
+/* ═══ SIDEBAR - FIXED ═══ */
+.exam-sidebar{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--opt-border) transparent;
+  min-height:0;
+}
+.sidebar-card{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:16px;box-shadow:var(--card-shadow)}
+.sidebar-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+.score-display{text-align:center;padding:8px 0}
+.score-big{font-size:42px;font-weight:700;color:var(--accent);font-family:var(--mono);line-height:1}
+.score-label{font-size:13px;color:var(--muted);margin-top:6px}
+.qfoot{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--card-border);font-size:11px;color:var(--muted2);flex-shrink:0}
+.src-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.nav-row{display:flex;gap:8px;margin-top:8px}
+.nav-row .btn{flex:1;padding:9px;font-size:12.5px}
+.hint-text{font-size:13px;color:var(--muted);font-style:italic;background:#f5f7fa;border:1px solid var(--card-border);border-radius:4px;padding:4px 10px;display:inline-block}
+.kbd{text-align:center;font-size:10px;color:var(--muted2);margin-top:6px}
+kbd{display:inline-block;padding:1px 5px;background:var(--opt-bg);border:1px solid var(--opt-border);border-radius:3px;font-family:var(--mono);font-size:9px;color:var(--muted)}
+
+/* ═══ RESULT ═══ */
+.res-wrap{max-width:580px;margin:40px auto;padding:0 20px}
+.res-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:32px;box-shadow:var(--card-shadow);text-align:center;margin-bottom:16px}
+.ring-wrap{width:140px;height:140px;margin:0 auto 20px;position:relative}
+.ring-wrap svg{transform:rotate(-90deg)}
+.rbg{fill:none;stroke:#e0e6ee;stroke-width:12}
+.rfg{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.r-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.r-pct{font-size:28px;font-weight:700;font-family:var(--mono);color:var(--header)}
+.r-frac{font-size:11px;color:var(--muted);margin-top:2px}
+.res-title{font-size:22px;font-weight:700;color:var(--header);margin-bottom:6px}
+.res-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.rg-box{background:#f5f7fa;border:1px solid var(--card-border);border-radius:8px;padding:14px}
+.rg-n{font-size:22px;font-weight:700;font-family:var(--mono)}
+.rg-l{font-size:10px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.res-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ═══ REVIEW ═══ */
+.rev-wrap{max-width:860px;margin:0 auto;padding:20px}
+.rev-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.rev-hdr-title{font-size:18px;font-weight:700;color:var(--header)}
+.rev-list{display:flex;flex-direction:column;gap:8px}
+.rev-item{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:14px;border-left:4px solid var(--card-border);box-shadow:var(--card-shadow)}
+.rev-item.ok{border-left-color:var(--green-border)}
+.rev-item.err{border-left-color:var(--red-border)}
+.rev-item.partial{border-left-color:var(--yellow-border)}
+.rev-q{font-size:12.5px;line-height:1.6;margin-bottom:7px;color:var(--text)}
+.rev-ans{font-size:12px;padding:5px 10px;border-radius:5px;margin-top:5px;font-family:var(--mono)}
+.rev-ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.rev-err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.rev-ex{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.6}
+.rev-section{font-size:11px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:8px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.rev-section::after{content:"";flex:1;height:1px;background:var(--card-border)}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;bottom:20px;right:20px;padding:10px 16px;background:var(--header);border-radius:8px;font-size:12.5px;z-index:999;opacity:0;transform:translateY(5px);transition:.2s;pointer-events:none;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:none}
+
+@media(max-width:700px){
+  .quiz-wrap{height:auto;overflow:visible}
+  .exam-layout{grid-template-columns:1fr;height:auto;overflow:visible}
+  .exam-main{overflow:visible}
+  .qcard{height:auto;min-height:400px}
+  .qcard-body{overflow:visible;height:auto}
+  .exam-sidebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible}
+  .mode-grid,.stat-row{grid-template-columns:repeat(2,1fr)}
+  .res-grid{grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:480px){
+  .mode-grid,.stat-row{grid-template-columns:1fr}
+  .drag-wrap{flex-direction:column}
+  .exam-sidebar{grid-template-columns:1fr}
+}
+
+/* ═══ QUESTION NAVIGATOR ═══ */
+.qnav-card{background:var(--card);border:1px solid var(--card-border);border-radius:8px;padding:14px;box-shadow:var(--card-shadow);flex-shrink:0}
+.qnav-grid{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.qnav-btn{
+  width:38px;height:38px;border-radius:6px;border:2px solid var(--opt-border);
+  background:var(--opt-bg);color:var(--muted);font-size:12px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;font-family:var(--mono);flex-shrink:0;
+  position:relative;
+}
+.qnav-btn:hover{border-color:var(--accent);background:var(--opt-hover-bg);color:var(--accent)}
+.qnav-btn.current{border-color:var(--accent);background:var(--accent);color:#fff}
+.qnav-btn.answered{border-color:var(--green-border);background:var(--green-bg);color:var(--green)}
+.qnav-btn.wrong{border-color:var(--red-border);background:var(--red-bg);color:var(--red)}
+.qnav-btn.skipped{border-color:var(--opt-border);background:#f5f5f5;color:var(--muted2)}
+.qnav-btn.flagged::after{
+  content:"";position:absolute;top:2px;right:2px;
+  width:6px;height:6px;border-radius:50%;background:#d29922;
+}
+.qnav-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qnav-leg{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+.qnav-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ═══ REVIEWER SELECTION (HOME) ═══ */
+.reviewer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
+.reviewer-card{background:var(--card);border:2px solid var(--card-border);border-radius:10px;padding:22px;cursor:pointer;transition:.18s;box-shadow:var(--card-shadow);position:relative;overflow:hidden}
+.reviewer-card:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(0,102,204,.15);transform:translateY(-2px)}
+.reviewer-card.active{border-color:var(--accent);background:#f0f6ff}
+.reviewer-icon{font-size:28px;margin-bottom:10px}
+.reviewer-title{font-size:15px;font-weight:700;color:var(--header);margin-bottom:5px}
+.reviewer-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.reviewer-stats{display:flex;gap:8px;flex-wrap:wrap}
+.rev-stat-pill{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600}
+.rev-stat-total{background:#e8f0fb;color:var(--accent);border:1px solid #c2d8f5}
+.rev-stat-score{border-radius:20px;font-size:11px;padding:3px 10px;font-weight:700}
+.rev-stat-green{background:#eaf5ee;color:var(--green);border:1px solid var(--green-border)}
+.rev-stat-yellow{background:#fef9e7;color:var(--yellow);border:1px solid var(--yellow-border)}
+.rev-stat-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.rev-stat-none{background:#f5f7fa;color:var(--muted);border:1px solid var(--card-border)}
+
+/* ═══ TOPIC SELECTOR VIEW ═══ */
+.topic-view{max-width:980px;margin:0 auto;padding:20px}
+.topic-header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.topic-header-icon{font-size:28px}
+.topic-header-info h2{font-size:20px;font-weight:700;color:var(--header)}
+.topic-header-info p{font-size:13px;color:var(--muted);margin-top:3px}
+.topic-header-back{margin-left:auto;display:flex;gap:10px;align-items:center}
+
+.topic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.topic-card{background:var(--card);border:2px solid var(--card-border);border-radius:10px;padding:16px 18px;cursor:pointer;transition:.15s;box-shadow:var(--card-shadow);display:flex;align-items:center;gap:14px}
+.topic-card:hover{border-color:var(--accent);background:var(--opt-hover-bg)}
+.topic-card.selected{border-color:var(--accent);background:#e8f0fb}
+.topic-checkbox{width:22px;height:22px;border-radius:5px;border:2px solid var(--opt-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;font-size:13px;font-weight:700}
+.topic-card.selected .topic-checkbox{background:var(--accent);border-color:var(--accent);color:#fff}
+.topic-info{flex:1;min-width:0}
+.topic-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px}
+.topic-progress-wrap{display:flex;align-items:center;gap:10px}
+.topic-bar-bg{flex:1;height:8px;background:#e0e6ee;border-radius:10px;overflow:hidden}
+.topic-bar-fill{height:100%;border-radius:10px;transition:.4s}
+.topic-pct{font-size:12px;font-weight:700;min-width:38px;text-align:right}
+.topic-count{font-size:11px;color:var(--muted);margin-top:4px}
+.topic-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;margin-left:auto;flex-shrink:0}
+.badge-green{background:#eaf5ee;color:var(--green);border:1px solid var(--green-border)}
+.badge-yellow{background:#fef9e7;color:var(--yellow);border:1px solid var(--yellow-border)}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.badge-none{background:#f5f7fa;color:var(--muted);border:1px solid var(--card-border)}
+
+.topic-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.topic-select-all{font-size:13px;color:var(--accent);cursor:pointer;font-weight:600;text-decoration:underline}
+.topic-selected-count{font-size:13px;color:var(--muted)}
+.topic-bottom{background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:18px;box-shadow:var(--card-shadow)}
+.topic-bottom-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+/* ═══ PROGRESS BAR COLORS ═══ */
+.bar-green{background:linear-gradient(90deg,#2ecc71,#27ae60)}
+.bar-yellow{background:linear-gradient(90deg,#f0c040,#e0a020)}
+.bar-red{background:linear-gradient(90deg,#e74c3c,#c0392b)}
+.bar-empty{background:#e0e6ee}
+
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">
+    <span class="logo-badge">ITS</span>
+    Python Certification Reviewer
+  </div>
+  <div class="hdr-pills">
+    <span class="pill pill-y" id="h-q">94 questions</span>
+    <span class="pill pill-g" id="h-best">Best: —</span>
+  </div>
+</header>
+
+<!-- HOME -->
+<div class="view active" id="v-home">
+<div class="home">
+  <div class="home-hero">
+    <h1>🐍 Python ITS Certification Reviewer</h1>
+    <p>Select a reviewer to see your topic breakdown, filter topics, and start practicing</p>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-n" id="s-total">94</div><div class="stat-l">Total Questions</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:#1a7340" id="s-best">—</div><div class="stat-l">Best Score</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:#7d5a00" id="s-sess">0</div><div class="stat-l">Sessions Done</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:#cc5500" id="s-weak">0</div><div class="stat-l">Weak Questions</div></div>
+  </div>
+  <div class="reviewer-grid">
+    <div class="reviewer-card" onclick="goTopics('PYTHON')">
+      <div class="reviewer-icon">📄</div>
+      <div class="reviewer-title">PYTHON.pdf</div>
+      <div class="reviewer-desc">40 questions from the main MTA 98-381 exam bank. Covers all ITS Python exam topics.</div>
+      <div class="reviewer-stats" id="rev-stats-PYTHON">
+        <span class="rev-stat-pill rev-stat-total">40 Questions</span>
+        <span class="rev-stat-pill rev-stat-none" id="rev-score-PYTHON">Not started</span>
+      </div>
+    </div>
+    <div class="reviewer-card" onclick="goTopics('REV')">
+      <div class="reviewer-icon">📋</div>
+      <div class="reviewer-title">Python Reviewer</div>
+      <div class="reviewer-desc">12 questions from the Python Reviewer PDF. Focused exam-style practice questions.</div>
+      <div class="reviewer-stats" id="rev-stats-REV">
+        <span class="rev-stat-pill rev-stat-total">12 Questions</span>
+        <span class="rev-stat-pill rev-stat-none" id="rev-score-REV">Not started</span>
+      </div>
+    </div>
+    <div class="reviewer-card" onclick="goTopics('FEU')">
+      <div class="reviewer-icon">🏫</div>
+      <div class="reviewer-title">FEU Tech Reviewer</div>
+      <div class="reviewer-desc">42 questions from the FEU Tech ITS Python reviewer slides. Comprehensive coverage.</div>
+      <div class="reviewer-stats" id="rev-stats-FEU">
+        <span class="rev-stat-pill rev-stat-total">42 Questions</span>
+        <span class="rev-stat-pill rev-stat-none" id="rev-score-FEU">Not started</span>
+      </div>
+    </div>
+    <div class="reviewer-card" onclick="goTopics('ALL')">
+      <div class="reviewer-icon">🔥</div>
+      <div class="reviewer-title">All Sources Combined</div>
+      <div class="reviewer-desc">All 94 questions from every reviewer. Maximum exam coverage and preparation.</div>
+      <div class="reviewer-stats">
+        <span class="rev-stat-pill rev-stat-total">94 Questions</span>
+        <span class="rev-stat-pill rev-stat-none" id="rev-score-ALL">Not started</span>
+      </div>
+    </div>
+  </div>
+  <div class="hist-wrap"><div class="hist-lbl">Score History</div><div class="hist-bar" id="hist"></div></div>
+</div>
+</div>
+
+<!-- TOPIC SELECTOR VIEW -->
+<div class="view" id="v-topics">
+<div class="topic-view">
+  <div class="topic-header">
+    <div class="topic-header-icon" id="topic-icon">📄</div>
+    <div class="topic-header-info">
+      <h2 id="topic-title">PYTHON.pdf</h2>
+      <p id="topic-subtitle">Select topics to practice — or practice all</p>
+    </div>
+    <div class="topic-header-back">
+      <button class="btn" onclick="showView('home')">← Back</button>
+    </div>
+  </div>
+  <div class="topic-actions">
+    <span class="topic-select-all" onclick="topicSelectAll()">Select All</span>
+    <span class="topic-select-all" onclick="topicSelectNone()">Deselect All</span>
+    <span class="topic-select-all" onclick="topicSelectWeak()" style="color:#c0392b">⚡ Select Weak Topics</span>
+    <span class="topic-selected-count" id="topic-sel-count"></span>
+  </div>
+  <div class="topic-grid" id="topic-grid"></div>
+  <div class="topic-bottom">
+    <div class="topic-bottom-row">
+      <div>
+        <div class="prow-lbl">Number of questions</div>
+        <div class="prow-sub" style="margin-top:4px">Per session</div>
+      </div>
+      <div class="seg">
+        <button class="sbtn on" onclick="S.n=10;segSel(this)">10</button>
+        <button class="sbtn" onclick="S.n=20;segSel(this)">20</button>
+        <button class="sbtn" onclick="S.n=999;segSel(this)">All</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-left:8px">
+        <div class="prow-lbl">Shuffle</div>
+        <div class="tog on" id="tog-shuf2" onclick="S.shuf=!S.shuf;this.className='tog'+(S.shuf?' on':'')"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="prow-lbl">Exam Timer (45min)</div>
+        <div class="tog" id="tog-exam2" onclick="S.exam=!S.exam;this.className='tog'+(S.exam?' on':'')"></div>
+      </div>
+      <button class="btn btn-pri" style="margin-left:auto;padding:12px 28px;font-size:15px" onclick="startFromTopics()">Start Practice →</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SETUP -->
+<div class="view" id="v-setup">
+<div class="setup-wrap">
+  <div class="setup-title" id="setup-title">Configure Test</div>
+  <div class="setup-card">
+    <div class="prow">
+      <div><div class="prow-lbl">Number of questions</div><div class="prow-sub">Per session</div></div>
+      <div class="seg"><button class="sbtn on" onclick="S.n=10;segSel(this)">10</button><button class="sbtn" onclick="S.n=20;segSel(this)">20</button><button class="sbtn" onclick="S.n=999;segSel(this)">All</button></div>
+    </div>
+    <div class="prow">
+      <div><div class="prow-lbl">Shuffle questions</div><div class="prow-sub">Recommended for best practice</div></div>
+      <div class="tog on" id="tog-shuf" onclick="S.shuf=!S.shuf;this.className='tog'+(S.shuf?' on':'')"></div>
+    </div>
+    <div class="prow">
+      <div><div class="prow-lbl">Exam mode timer</div><div class="prow-sub">45-min countdown like real ITS exam</div></div>
+      <div class="tog" id="tog-exam" onclick="S.exam=!S.exam;this.className='tog'+(S.exam?' on':'')"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px"><button class="btn" onclick="showView('home')">← Back</button><button class="btn btn-pri" style="flex:1" onclick="startQuiz()">Start Exam →</button></div>
+</div>
+</div>
+
+<!-- QUIZ -->
+<div class="view" id="v-quiz">
+<div class="quiz-wrap">
+  <div class="exam-topbar">
+    <span class="exam-qnum" id="q-num">Question 1 of 10</span>
+    <div class="prog-wrap">
+      <div class="prog"><div class="prog-fill" id="q-prog" style="width:0%"></div></div>
+      <div class="prog-label" id="q-prog-label">0% complete</div>
+    </div>
+    <div class="timer-box" id="timer-box">⏱ <span id="q-timer">0:00</span></div>
+  </div>
+  <div class="exam-layout">
+    <div class="exam-main">
+      <div class="qcard">
+        <div class="qcard-header">
+          <span class="qnum-badge" id="q-num-badge">Q1</span>
+          <span class="qtopic-badge" id="q-topic">topic</span>
+          <span class="qtype-lbl qtype-badge" id="q-type"></span>
+          <span class="qsrc-badge" id="q-src"></span>
+        </div>
+        <div class="qcard-body">
+          <div class="qtext" id="q-text"></div>
+          <div id="q-body"></div>
+          <div class="fb" id="q-fb"></div>
+          <div class="qfoot"><div class="src"><div class="src-dot" id="q-src-dot"></div><span id="q-src-label"></span></div><span class="hint-text" id="q-hint"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="exam-sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title">Progress</div>
+        <div class="score-display">
+          <div class="score-big" id="q-score">0</div>
+          <div class="score-label">correct so far</div>
+          <div style="margin-top:6px;font-size:11px;color:var(--muted)" id="q-pct-live">—</div>
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-title">Navigation</div>
+        <div class="nav-row">
+          <button class="btn" id="btn-skip" onclick="skipQ()">Skip</button>
+          <button class="btn btn-pri" id="btn-next" style="display:none" onclick="nextQ()">Next →</button>
+        </div>
+        <div class="kbd"><kbd>→</kbd> next &nbsp;<kbd>S</kbd> skip</div>
+        <div style="margin-top:8px">
+          <button class="btn" id="btn-flag" style="width:100%;font-size:12px;border-color:#f0c040;color:#7d5a00" onclick="flagQ()">🚩 Flag Question</button>
+        </div>
+        <div style="margin-top:6px">
+          <button class="btn btn-danger" style="width:100%;font-size:12px" onclick="quitQ()">✕ Quit Session</button>
+        </div>
+      </div>
+      <div class="sidebar-card" id="flag-panel" style="display:none">
+        <div class="sidebar-title">🚩 Flagged</div>
+        <div id="flag-list" style="font-size:11px;color:var(--muted);line-height:1.8"></div>
+      </div>
+      <div class="qnav-card">
+        <div class="sidebar-title">Questions</div>
+        <div class="qnav-grid" id="qnav-grid"></div>
+        <div class="qnav-legend">
+          <div class="qnav-leg"><div class="qnav-dot" style="background:var(--accent)"></div>Current</div>
+          <div class="qnav-leg"><div class="qnav-dot" style="background:var(--green-bg);border:1.5px solid var(--green-border)"></div>Answered</div>
+          <div class="qnav-leg"><div class="qnav-dot" style="background:var(--red-bg);border:1.5px solid var(--red-border)"></div>Wrong</div>
+          <div class="qnav-leg"><div class="qnav-dot" style="background:#f5f5f5;border:1.5px solid var(--opt-border)"></div>Skipped</div>
+          <div class="qnav-leg"><div class="qnav-dot" style="background:#fef9e7;border:1.5px solid #f0c040"></div>Flagged</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- RESULT -->
+<div class="view" id="v-result">
+<div class="res-wrap">
+  <div class="res-card">
+    <div class="ring-wrap"><svg viewBox="0 0 120 120" width="140" height="140"><circle class="rbg" cx="60" cy="60" r="50"/><circle class="rfg" id="ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"/></svg><div class="r-center"><div class="r-pct" id="r-pct">0%</div><div class="r-frac" id="r-frac">0/0</div></div></div>
+    <div class="res-title" id="r-title">—</div>
+    <div class="res-sub" id="r-sub"></div>
+    <div class="res-grid">
+      <div class="rg-box"><div class="rg-n" style="color:#1a7340" id="r-ok">0</div><div class="rg-l">Correct</div></div>
+      <div class="rg-box"><div class="rg-n" style="color:#c0392b" id="r-no">0</div><div class="rg-l">Wrong</div></div>
+      <div class="rg-box"><div class="rg-n" style="color:#7d5a00" id="r-time">0:00</div><div class="rg-l">Time</div></div>
+    </div>
+    <div class="res-btns">
+      <button class="btn btn-pri" onclick="retryAll()">🔁 Retry All</button>
+      <button class="btn btn-warn" id="btn-rw" onclick="retryWrong()">⚡ Retry Wrong (<span id="r-wc">0</span>)</button>
+      <button class="btn" onclick="showView('review')">📋 Review Answers</button>
+      <button class="btn" onclick="showView('home')">🏠 Home</button>
+    </div>
+  </div>
+  <div class="hist-wrap"><div class="hist-lbl">Score History</div><div class="hist-bar" id="res-hist"></div></div>
+</div>
+</div>
+
+<!-- REVIEW -->
+<div class="view" id="v-review">
+<div class="rev-wrap">
+  <div class="rev-hdr"><div class="rev-hdr-title">📋 Answer Review</div><button class="btn" onclick="showView('result')">← Back to Results</button></div>
+  <div class="rev-list" id="rev-list"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+function showView(v){document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));$('v-'+v).classList.add('active');}
+function toast(m,ms=2000){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),ms);}
+function fmt(s){const m=Math.floor(s/60);return m+':'+(s%60+'').padStart(2,'0');}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function segSel(el){el.closest('.seg').querySelectorAll('.sbtn').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function hl(code){
+  let s=esc(code.trim());
+  s=s.replace(/(#[^\n]*)/g,'<span class="cm">$1</span>');
+  s=s.replace(/("[^"]*"|'[^']*')/g,(m)=>m.indexOf('<span')>=0?m:'<span class="st">'+m+'</span>');
+  ['def','return','if','elif','else','while','for','in','not','and','or','import','from','as','break','continue','pass','try','except','finally','raise','with','True','False','None','class','is','lambda'].forEach(k=>{s=s.replace(new RegExp('(?<![\\w<])'+k+'(?![\\w])','g'),'<span class="kw">'+k+'</span>');});
+  ['print','input','int','float','str','bool','len','range','type','eval','open','list','dict','tuple','set','abs','round','sorted','isinstance','format','enumerate','zip','map','sum','min','max','randint','randrange','random','datetime','math'].forEach(f=>{s=s.replace(new RegExp('(?<![\\w])'+f+'(?=\\()','g'),'<span class="fn">'+f+'</span>');});
+  s=s.replace(/(?<![\\w>])(\d+\.?\d*)(?![\\w<])/g,'<span class="nm">$1</span>');
+  return s;
+}
+function codeBlock(raw){return'<div class="code-wrap"><div class="code-hdr"><div class="code-dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div><span class="code-lang">python</span></div><div class="code-body">'+hl(raw)+'</div></div>';}
+function renderText(raw){
+  const parts=raw.split(/@@CODE@@([\s\S]*?)@@ENDCODE@@/);
+  let h='';
+  parts.forEach((p,i)=>{
+    if(i%2===0){p.trim().split('\n').forEach(l=>{if(l.trim())h+='<p>'+esc(l)+'</p>';});}
+    else h+=codeBlock(p);
+  });
+  return h;
+}
+const Q=[
+{"id":1,"src":"PYTHON","topic":"Variables / Identity","type":"dd-grid","q":"You are developing a Python application for your company. You write the following code:\n@@CODE@@\nnumList = [1, 2, 3, 4, 5]\nalphaList = [\"a\", \"b\", \"c\", \"d\", \"e\"]\nprint(numList is alphaList)\nprint(numList == alphaList)\nnumList = alphaList\nprint(numList is alphaList)\nprint(numList == alphaList)\n@@ENDCODE@@\nEvaluate the code and answer the questions by selecting the correct option from each drop-down list.","rows":[{"label":"What is displayed after the first print?","opts":["True","False"],"ans":1},{"label":"What is displayed after the second print?","opts":["True","False"],"ans":1},{"label":"What is displayed after the third print?","opts":["True","False"],"ans":0},{"label":"What is displayed after the fourth print?","opts":["True","False"],"ans":0}],"ex":"'is' checks identity (same object). '==' checks value equality. Before assignment: different objects → False, False. After numList=alphaList: same object → True, True."},
+{"id":2,"src":"PYTHON","topic":"Conditionals","type":"code-dd","q":"A video store needs a way to determine the amount to charge customers for DVD rentals. Default cost is $1.59/night. If returned after 8PM, charge extra night. 30% discount on Sundays, 50% on Thursdays.\n\nComplete the code by selecting the correct code segment from each drop-down list.","code":[{"t":"ontime = input(\"Was the video returned before 8 PM? Y or N\").lower()"},{"t":"days_rented = int(input(\"How many days was the video rented\"))"},{"t":"weekday = input(\"What day was the video rented?\").capitalize()"},{"t":"cost_per_day = 1.59"},{"t":"if ontime ","dd":"d1","opts":["== \"n\":","!= \"n\":","== \"y\":"],"ans":0},{"t":"    days_rented += 1"},{"t":"if weekday ","dd":"d2","opts":["== \"Sunday\":","is \"Sunday\":","== \"sunday\":"],"ans":0},{"t":"    total = (days_rented * cost_per_day) * 0.7"},{"t":"elif weekday ","dd":"d3","opts":["== \"Thursday\":","is \"Thursday\":","== \"thursday\":"],"ans":0},{"t":"    total = (days_rented * cost_per_day) * 0.5"},{"t":"else:"},{"t":"    total = days_rented * cost_per_day"},{"t":"print(\"Cost of the DVD is : $\", total)"}],"ex":"[d1] == \"n\": means returned late. [d2] == \"Sunday\": for Sunday discount. [d3] == \"Thursday\": for Thursday discount."},
+{"id":3,"src":"PYTHON","topic":"Input / Output","type":"mc","q":"You are developing a Python application for your company. You need to accept input from the user and print that information to the user's screen. You start with the following code. Line numbers are included for reference only.\n@@CODE@@\n01 print(\"What is your name?\")\n02\n03 print(name)\n@@ENDCODE@@\nWhich code should you write at line 2?","opts":["A. input(name)","B. name = input()","C. input(\"name\")","D. name = input"],"ans":1,"ex":"name = input() calls the input function and stores the returned string in 'name'. Without (), it assigns the function object itself."},
+{"id":4,"src":"PYTHON","topic":"Arithmetic Expressions","type":"token-drag","q":"You are writing a Python program that evaluates an arithmetic formula. The formula: b equals a multiplied by negative one, then to the second power.\n@@CODE@@\na = eval(input(\"Enter a number for the equation: \"))\nb =\n@@ENDCODE@@\nComplete code on line 02 by moving the appropriate code segments to the correct slots.","prefix":"b = ","pool":["(", "-", "a", ")", "**2", "**", "2"],"slots":5,"ans":["(", "-", "a", ")", "**2"],"ex":"b = (-a)**2 — negate a first (inside parens), then raise to power 2. Answer: ( - a ) **2"},
+{"id":5,"src":"PYTHON","topic":"Strings / Output","type":"checkbox","q":"You are creating an ecommerce script that accepts input from the user and outputs the data in a comma delimited format.\n@@CODE@@\nitem = input(\"Enter the item name: \")\nsales = input(\"Enter the quantity: \")\n@@ENDCODE@@\nOutput requirements:\n- Enclosed strings in double-quotes.\n- Do not enclose numbers in quotes or other characters.\n- Separate items by commas.\n\nWhich code segments should you use? (Choose 2)","opts":["A. print('\"' + item + '\",' + sales)","B. print(item + ',' + sales)","C. print(\"{0}, {1}\".format(item, sales))","D. print('\"' + '{0}\", {1}'.format(item, sales))"],"ans":[0,3],"ex":"A wraps item in double-quotes and keeps sales unquoted. D uses format with quotes around {0}. Both produce: \"item\",sales. B and C don't add double-quotes around item."},
+{"id":6,"src":"PYTHON","topic":"Functions","type":"tf-grid","q":"Review the following program. Line numbers are for reference only.\n@@CODE@@\n01 def petStore(category, species, breed = \"none\"):\n02     \"\"\"Display information about a pet.\"\"\"\n03     print(f\"\\nYou have selected an animal from the {category}\")\n04     if breed == \"none\":\n05         print(f\"The {category} you selected is a {species}\")\n06     else:\n07         print(f\"The {category} you selected is a {species} {breed}\")\n08     print(f\"\\nThe {category} would make a great pet!\")\n10 category = input(\"What animal category?\")\n11 species = input(\"What species?\")\n12 if category == \"dog\" or category == \"cat\":\n13     breed = input(\"What breed?\")\n14     petStore(category, species, breed)\n15 else:\n16     petStore(category, species)\n17 petStore(breed=\"Maltese\", species=\"Canine\", category=\"dog\")\n18 petStore(\"bird\", species=\"Scarlet Macaw\")\n@@ENDCODE@@\nFor each statement about the program, select True or False.","rows":[{"label":"The function returns a value.","ans":false},{"label":"The function calls at lines 14 and 17 are valid.","ans":true},{"label":"The function calls at lines 16 and 18 will result in an error.","ans":false}],"ex":"No return statement → returns None (False). Lines 14 & 17 are valid calls (True). Lines 16 & 18 are also valid — breed defaults to 'none', 'bird' maps to category (False)."},
+{"id":7,"src":"PYTHON","topic":"Functions / Conditionals","type":"code-dd","q":"You are coding a math utility. Requirements:\n- if a is non-negative, return a ** (1 / b)\n- if a is negative and even root, return \"Result is an imaginary number\"\n- if a is negative and odd root, return -(-a) ** (1 / b)\n\nComplete the code by selecting the correct code segment from each drop-down list.","code":[{"t":"def safe_root(a, b):"},{"t":"    ","dd":"d1","opts":["if a >= 0:","if a % 2 == 0:","else:","elif:"],"ans":0},{"t":"        answer = a**(1/b)"},{"t":"    ","dd":"d2","opts":["if a >= 0:","if a % 2 == 0:","else:","elif:"],"ans":2},{"t":"        ","dd":"d3","opts":["if a >= 0:","if a % 2 == 0:","else:","elif:"],"ans":1},{"t":"            answer = \"Result is an imaginary number\""},{"t":"        ","dd":"d4","opts":["if a >= 0:","if a % 2 == 0:","else:","elif:"],"ans":2},{"t":"            answer = -(-a)**(1/b)"},{"t":"    return answer"}],"ex":"[d1]=if a>=0: [d2]=else: [d3]=if a%2==0: [d4]=else: Answer pattern: A, C, B, C."},
+{"id":8,"src":"PYTHON","topic":"Loops","type":"code-dd","q":"You are developing a Python program for an online distribution company. The program must iterate through a list of products (productIdList) and escape when it finds product ID 6.\n\nComplete the code by selecting the correct code segment from each drop-down list.","code":[{"t":"productIdList = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"},{"t":"index = 0"},{"t":"","dd":"d1","opts":["while","for","if"],"ans":0},{"t":" (index < 10) :"},{"t":"    print(productIdList[index])"},{"t":"    if productIdList[index] == 6:"},{"t":"        ","dd":"d2","opts":["break","continue","pass"],"ans":0},{"t":"    else:"},{"t":"        ","dd":"d3","opts":["index += 1","index -= 1","pass"],"ans":0}],"ex":"[d1]=while: condition-based loop. [d2]=break: exits when product 6 found. [d3]=index+=1: advance to next item."},
+{"id":9,"src":"PYTHON","topic":"Conditionals","type":"code-dd","q":"You are designing a decision structure to convert numeric grades to letter grades:\n90-100=A, 80-89=B, 70-79=C, 65-69=D, 0-64=F\n\nComplete the code by selecting the correct code segment from each drop-down list.","code":[{"t":"grade = int(input(\"Enter a numeric grade\"))"},{"t":"","dd":"d1","opts":["if grade >= 90:","elif grade >= 90:","if grade <= 90:","if grade > 90:"],"ans":0},{"t":"    letter_grade = 'A'"},{"t":"","dd":"d2","opts":["elif grade >= 80:","if grade >= 80:","elif grade > 80:","if grade > 80:"],"ans":0},{"t":"    letter_grade = 'B'"},{"t":"","dd":"d3","opts":["elif grade >= 70:","if grade >= 70:","elif grade > 70:","if grade > 70:"],"ans":0},{"t":"    letter_grade = 'C'"},{"t":"","dd":"d4","opts":["elif grade >= 65:","if grade >= 65:","elif grade > 65:","if grade > 65:"],"ans":0},{"t":"    letter_grade = 'D'"},{"t":"else:"},{"t":"    letter_grade = 'F'"},{"t":"print(\"Your letter grade is :\", letter_grade)"}],"ex":"[d1]=if grade>=90: (first branch must be 'if'). [d2][d3][d4] all use 'elif' with >= to include boundary values."},
+{"id":10,"src":"PYTHON","topic":"File Handling","type":"mc","q":"You are writing a Python program to automate inventory. The code must:\n- Read and print each line of a file\n- Ignore blank lines\n- Close the file when done\n@@CODE@@\n01 inventory = open(\"inventory.txt\", 'r')\n02 eof = False\n03 while eof == False:\n04     line = inventory.readline()\n05\n06\n07     print(line)\n08 else:\n09     print(\"End of file\")\n10     eof = True\n11     inventory.close()\n@@ENDCODE@@\nWhich code should you write for line 05 and line 06?","opts":["A. Line05: if line != '\\n':    Line06: if line !=\"\":","B. Line05: if line != '\\n':    Line06: if line != None:","C. Line05: if line != '':    Line06: if line != '\\n':","D. Line05: if line != '':    Line06: if line !=\"\":"],"ans":2,"ex":"Line05: if line != '' — checks for EOF (readline() returns '' at end of file). Line06: if line != '\\n' — ignores blank lines. Answer: C."},
+{"id":11,"src":"PYTHON","topic":"Debugging","type":"tf-grid","q":"The following function calculates the value of an expression that uses an exponent.\n@@CODE@@\n01 def calc_power(a, b)\n02     return a ** b\n03 base = input(\"Enter the number for the base: \")\n04 exponent = input(\"Enter the number for the exponent: \")\n05 result = calc_power(base, exponent)\n06 print(\"The result is \" + result)\n@@ENDCODE@@\nFor each statement, select True or False.","rows":[{"label":"Line 02 will cause a runtime error.","ans":true},{"label":"Line 06 will cause a runtime error.","ans":false},{"label":"The eval function should be used in lines 03 and 04.","ans":true}],"ex":"Line 02: base/exponent from input() are strings; ** on strings raises TypeError (True). Line 06: never reached due to earlier error (False). Lines 03/04 need eval() or int() to convert input to numbers (True)."},
+{"id":12,"src":"PYTHON","topic":"Conditionals","type":"code-dd","q":"You are writing code to return a letter grade. Grades 90-100=A, 80-89=B, 70-79=C, all other=Failing.\n\nComplete the code by selecting the appropriate code segments.","code":[{"t":"","dd":"d1","opts":["if","elif","else"],"ans":0},{"t":" grade <= 100:"},{"t":"    ","dd":"d2","opts":["if","elif","else"],"ans":0},{"t":" grade >= 90:"},{"t":"        print(\"Your grade is A.\")"},{"t":"    ","dd":"d3","opts":["if","elif","else"],"ans":1},{"t":" grade >= 80:"},{"t":"        print(\"Your grade is B.\")"},{"t":"    elif grade < 80 and ","dd":"d4","opts":["grade >= 70:","grade > 69:","grade > 70:"],"ans":0},{"t":"        print(\"Your grade is C.\")"},{"t":"    ","dd":"d5","opts":["if","elif","else"],"ans":2},{"t":":"},{"t":"        print(\"Failed\")"},{"t":"","dd":"d6","opts":["if","elif","else"],"ans":2},{"t":":"},{"t":"    print(\"Invalid grade entered\")"}],"ex":"Outer if checks grade<=100. Inner: if>=90(A), elif>=80(B), elif<80 and >=70(C), else(Failed). Outer else for invalid. d1=if, d2=if, d3=elif, d4=grade>=70, d5=else, d6=else."},
+{"id":13,"src":"PYTHON","topic":"Math Module","type":"checkbox","q":"You are creating a function that manipulates a number passed into the function as a float value. The function must:\n- Take the absolute value of the float\n- Remove any decimal points after Integer\n\nWhich two math functions should you use? (Choose 2)","opts":["A. math.floor(x)","B. math.fmod(x)","C. math.frexp(x)","D. math.fabs(x)"],"ans":[0,3],"ex":"math.fabs(x) returns absolute value as float. math.floor(x) removes decimal points (returns largest int <= x). Answer: A and D."},
+{"id":14,"src":"PYTHON","topic":"File Handling","type":"mc","q":"You are developing a Python application for your school. The application must read and write data to a text file. If the file does not exist, create it. If the file contains content, delete the content.\n\nWhich code segment should you use?","opts":["A. open(\"local_data\",\"r+\")","B. open(\"local_data\",\"w\")","C. open(\"local_data\",\"r\")","D. open(\"local_data\",\"w+\")"],"ans":3,"ex":"'w+' opens for reading AND writing, creates if not exists, AND truncates (removes all content) if it does exist. 'r+' does not create. 'w' does not allow reading. Answer: D."},
+{"id":15,"src":"PYTHON","topic":"Comments / Docstrings","type":"dd-grid","q":"Answer the questions about documenting Python code.\n@@CODE@@\ndef cube(n):\n    \"\"\" Returns the cube of number n \"\"\"\n    return n * n * n\n@@ENDCODE@@","rows":[{"label":"Which character(s) signal the beginning and ending of single-line docstrings?","opts":["Single quote (')","Triple double quote (\"\"\")","Hash sign (#)","Double quote (\")"],"ans":1},{"label":"When documenting a function, what is the standard location for the docstrings?","opts":["Before the def statement","Immediately after the function header","After the last line","In a separate file"],"ans":1},{"label":"Which command will print the docstring?","opts":["print(cube.docstring)","print(cube.__doc__)","print(doc(cube))","print(cube.help)"],"ans":1}],"ex":"Docstrings use triple double quotes \"\"\". They go immediately after the function header. Access via object.__doc__."},
+{"id":16,"src":"PYTHON","topic":"Functions / Conditionals","type":"code-dd","q":"You are writing a function to perform safe division of numbers.\n\nComplete the code by selecting the correct segment from each drop-down list.","code":[{"t":"def safe_devide(numerator, denominator):"},{"t":"    ","dd":"d1","opts":["if numerator is None or denominator is None:","if numerator is None and denominator is None:","if numerator = None or denominator = None:"],"ans":0},{"t":"        print(\"A required value is missing.\")"},{"t":"    ","dd":"d2","opts":["elif denominator == 0:","elif denominator = 0:","elif denominator != 0:"],"ans":0},{"t":"        print(\"The denominator is zero.\")"},{"t":"    else:"},{"t":"        return numerator / denominator"}],"ex":"[d1]=if numerator is None or denominator is None: — 'or' catches if EITHER is missing. [d2]=elif denominator == 0: — checks for zero division."},
+{"id":17,"src":"PYTHON","topic":"Datetime","type":"mc","q":"You write the following:\n@@CODE@@\nimport datetime\nd = datetime.datetime(2017, 4, 7)\nprint('{:%B-%d-%y}'.format(d))\n@@ENDCODE@@\nYou run the program. What is the output?","opts":["A. 04-07-2017","B. 04-07-17","C. 2017-April-07","D. April-07-17"],"ans":3,"ex":"%B = full month name (April). %d = day with leading zero (07). %y = 2-digit year (17). Output: April-07-17."},
+{"id":18,"src":"PYTHON","topic":"Functions","type":"checkbox","q":"Students are attending an activity night at their school. The following function tells students where to go.\n@@CODE@@\ndef roomAssignment(student, year):\n    if year == 1:\n        print(f\"\\n{student.title()}, please report to room 115\")\n    elif year == 2:\n        print(f\"\\n{student.title()}, please report to room 210\")\n    elif year == 3:\n        print(f\"\\n{student.title()}, please report to room 320\")\n    elif year == 4:\n        print(f\"\\n{student.title()}, please report to room 405\")\n    else:\n        print(f\"\\n{student.title()}, please report to room 625\")\n@@ENDCODE@@\nWhich two function calls are correct? (Choose 2.)","opts":["A. roomAssignment(name, year=grade)","B. roomAssignment(student, year)","C. roomAssignment(\"Sherlock Sassafrass\", 4)","D. roomAssignment(year=6, name=\"Minnie George\")"],"ans":[0,2],"ex":"A: positional + keyword args, valid. C: both positional, valid. B uses undefined var 'student'. D uses wrong keyword 'name' instead of 'student'."},
+{"id":19,"src":"PYTHON","topic":"Error Handling","type":"drag-order","q":"You need to write code that performs the following tasks:\n- Call the process() function\n- If process() throws an error, call logError()\n- Always call displayResult() after calling process\n\nComplete the code by moving the appropriate code segments to the correct locations.","pool":[{"id":"try","label":"try:"},{"id":"process","label":"    process()"},{"id":"except","label":"except:"},{"id":"logError","label":"    logError()"},{"id":"finally","label":"finally:"},{"id":"display","label":"    displayResult()"},{"id":"assert","label":"assert:"},{"id":"raise","label":"raise:"}],"slots":6,"ans":["try","process","except","logError","finally","display"],"ex":"try: → process() → except: (catches error) → logError() → finally: (always runs) → displayResult()."},
+{"id":20,"src":"PYTHON","topic":"Random Module","type":"checkbox","q":"You are writing code to generate a random integer with minimum value of 5 and a maximum value of 11.\n\nWhich two functions should you use? (Choose 2.)","opts":["A. random.randint(5, 11)","B. random.randrange(5, 11, 1)","C. random.randint(5, 12)","D. random.randrange(5, 12, 1)"],"ans":[0,3],"ex":"randint(5,11) is inclusive on both ends → gives 5 to 11. randrange(5,12,1) — stop=12 is exclusive → gives 5,6,...,11. Answer: A and D."},
+{"id":21,"src":"PYTHON","topic":"Comments / Documentation","type":"mc","q":"A bank is migrating their legacy bank transaction code to Python. The bank hires you to document the migrated code.\n\nWhich documentation syntax is correct?","opts":["A. def get_balance():\n   /* Returns the current balance */\n       return balance","B. // Returns the current balance\n   def get_balance():\n       return balance","C. ' Returns the current balance\n   def get_balance():\n       return balance","D. def get_balance():\n   # Returns the current balance\n       return balance"],"ans":3,"ex":"Python uses # for comments. /* */ is C/Java. // is not Python. Single quote is not a comment. The # comment goes inside the function body. Answer: D."},
+{"id":22,"src":"PYTHON","topic":"Arithmetic","type":"checkbox","q":"A bank must generate a report showing the average balance for all customers. The report must truncate the decimal portion of the balance.\n\nWhich two code segments achieve the goal? (Choose 2.)","opts":["A. average_balance = int(total_deposits / number_of_customers)","B. average_balance = float(total_deposits // number_of_customers)","C. average_balance = total_deposits ** number_of_customers","D. average_balance = total_deposits // number_of_customers"],"ans":[0,3],"ex":"int(total/count) truncates by converting to integer. total//count (floor division) also truncates. Answer: A and D."},
+{"id":23,"src":"PYTHON","topic":"Loops","type":"code-dd","q":"You are creating an interactive Times Table Helper program. You need a function named times_tables that computes and displays all multiplication table combinations from 2 to 12.\n\nComplete the code by selecting the correct code segment from each drop-down list.","code":[{"t":"def times_tables():"},{"t":"    for col in ","dd":"d1","opts":["range(13):","range(2, 13):","range(2, 12, 1):","range(12):"],"ans":1},{"t":"        for row in ","dd":"d2","opts":["range(13):","range(2, 13):","range(2, 12, 1):","range(12):"],"ans":1},{"t":"            print(row * col, end = ' ')"},{"t":"        print()"},{"t":"times_tables()"}],"ex":"range(2, 13) generates 2,3,...,12 inclusive. range(12) ends at 11 (wrong). range(2,12,1) also ends at 11 (wrong). Both loops need range(2, 13). Answer: B for both."},
+{"id":24,"src":"PYTHON","topic":"Lists","type":"mc","q":"You write the following code.\n@@CODE@@\nlist_1 = [1, 2]\nlist_2 = [3, 4]\nlist_3 = list_1 + list_2\nlist_4 = list_3 * 3\nprint(list_4)\n@@ENDCODE@@\nYou run the code. What is the output value?","opts":["A. [[1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4]]","B. [[1, 2], [3, 4], [1, 2], [3, 4], [1, 2], [3, 4]]","C. [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4]","D. [3, 6, 9, 12]"],"ans":2,"ex":"+ concatenates: [1,2]+[3,4]=[1,2,3,4]. * 3 repeats the flat list: [1,2,3,4,1,2,3,4,1,2,3,4]. Answer: C."},
+{"id":25,"src":"PYTHON","topic":"Strings / Variables","type":"dd-grid","q":"You write the following code:\n@@CODE@@\na = 'Config1'\nprint(a)\nb = a\na += 'Config2'\nprint(a)\nprint(b)\n@@ENDCODE@@\nUse the drop-down menus to select the answer choice that answers each question.","rows":[{"label":"What is displayed after the second print?","opts":["Config1","Config2","Config1Config2","Config2Config1"],"ans":2},{"label":"What is displayed after the third print?","opts":["Config1","Config2","Config1Config2","Config2Config1"],"ans":0}],"ex":"a+='Config2' creates new string 'Config1Config2'. Second print: Config1Config2. Strings are immutable — b still points to 'Config1'. Third print: Config1."},
+{"id":26,"src":"PYTHON","topic":"Format Strings","type":"token-drag","q":"You are writing a function to read a data file and print results as a formatted table. Requirements:\n- Fruit name: left-aligned, 10 spaces wide\n- Weight: right-aligned, 5 spaces wide, 1 decimal after decimal point\n- Price: right-aligned, 7 spaces wide, 2 digits after decimal point\n@@CODE@@\ndef print_table(file):\n    data = open(file,'r')\n    for record in data:\n        fields = record.split(\",\")\n        # line 05\n@@ENDCODE@@\nComplete line 05 by moving the appropriate code segments.","prefix":"print(\"","pool":["{0:10}","{1:5.1f}","{2:7.2f}","{5:1f}","{7:2f}","\".format(fields[0], eval(fields[1]), eval(fields[2])))"],"slots":4,"ans":["{0:10}","{1:5.1f}","{2:7.2f}","\".format(fields[0], eval(fields[1]), eval(fields[2])))"],"ex":"{0:10}=name width 10. {1:5.1f}=weight width 5, 1 decimal. {2:7.2f}=price width 7, 2 decimals. Then close with format()."},
+{"id":27,"src":"PYTHON","topic":"Debugging","type":"dd-grid","q":"You find errors while evaluating the following code.\n@@CODE@@\n01 numbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n02 index = 0\n03 while (index < 10)\n04     print(numbers[index])\n05\n06     if numbers(index) = 6\n07         break\n08     else:\n09         index += 1\n@@ENDCODE@@\nYou need to correct the code at line 03 and line 06.","rows":[{"label":"Which code segment should you use at line 03?","opts":["while(index < 10):","while[index < 10]:","while(index < 10)","while[index < 10]"],"ans":0},{"label":"Which code segment should you use at line 06?","opts":["if numbers[index] == 6:","if numbers[index] == 6","if numbers(index) == 6:","if numbers(index) = 6:"],"ans":0}],"ex":"Line 03 missing colon → while(index < 10): Line 06 uses () for indexing (wrong → []), uses = for comparison (wrong → ==), missing colon → if numbers[index] == 6:"},
+{"id":28,"src":"PYTHON","topic":"Loops","type":"code-dd","q":"You are writing code to meet the following requirements:\n- Allow users to repeatedly enter words.\n- Output the number of characters in each word.\n\nComplete the code by selecting the correct option from each drop-down list.","code":[{"t":"x = \"Hello World\""},{"t":"","dd":"d1","opts":["while","for","do"],"ans":0},{"t":" x != \"QUIT\":"},{"t":"    num = 0"},{"t":"    ","dd":"d2","opts":["for","while","do"],"ans":0},{"t":" char ","dd":"d3","opts":["in","not in","is"],"ans":0},{"t":" x:"},{"t":"        num += 1"},{"t":"    print(num)"},{"t":"    x = input(\"Enter a new word or QUIT to exit: \")"}],"ex":"[d1]=while: loop continues until QUIT. [d2]=for: iterate each character. [d3]=in: 'for char in x' iterates each char."},
+{"id":29,"src":"PYTHON","topic":"File Handling / Functions","type":"drag-order","q":"You are writing a function that works with files. Ensure the function returns None if the file does not exist. If the file does exist, return the first line.\n@@CODE@@\nimport os\ndef get_first_line(filename, mode):\n@@ENDCODE@@\nIn which order should you arrange the code segments?","pool":[{"id":"A","label":"    return file.readline()"},{"id":"B","label":"    else:"},{"id":"C","label":"    if os.path.isfile(filename):"},{"id":"D","label":"        with open(filename, 'r') as file:"},{"id":"E","label":"        return None"}],"slots":5,"ans":["C","D","A","B","E"],"ex":"[C] check if file exists → [D] open file → [A] return first line → [B] else (file not found) → [E] return None. Answer: CDABE."},
+{"id":30,"src":"PYTHON","topic":"Datetime","type":"dd-grid","q":"You are writing a program to display special offers for My Healthy Eats Delivery.\n@@CODE@@\nimport datetime\ndailySpecials = (\"Spaghetti\", \"Macaroni & Cheese\", \"Meatloaf\", \"Fried Chicken\")\nweekendSpecials = (\"Lobster\", \"Prime Rib\", \"Parmesan-Crusted Cod\")\n# line 04\n# line 05\nprint(\"My Healthy Eats Delivery\")\nif today == \"Friday\" or today == \"Saturday\" or today == \"Sunday\":\n    ...\nprint(f\"Pricing specials change in {daysLeft} days\")\n@@ENDCODE@@\nComplete the code in lines 04, 05, and 15.","rows":[{"label":"In line 04, retrieve the current date.","opts":["now = datetime.date.today()","now = datetime.datetime.now()","now = date.now()","now = datetime()"],"ans":1},{"label":"In line 05, retrieve the weekday.","opts":["today = now.strftime(\"%A\")","today = now.weekday()","today = now.strftime(\"%a\")","today = now.day"],"ans":0},{"label":"In line 15, calculate the number of days left in the week.","opts":["daysLeft = 7 - now.day","daysLeft = 6 - now.weekday()","daysLeft = now.strftime(\"%d\")","daysLeft = 6 - now.day"],"ans":1}],"ex":"Line 04: datetime.datetime.now() gets current datetime. Line 05: strftime('%A') returns full weekday name. Line 15: 6 - now.weekday() — weekday() returns 0(Mon)..6(Sun)."},
+{"id":31,"src":"PYTHON","topic":"Error Handling","type":"tf-grid","q":"For each of the following statements about try statements, select True or False.","rows":[{"label":"A try statement can have one or more except clauses.","ans":true},{"label":"A try statement can have a finally clause without an except clause.","ans":true},{"label":"A try statement can have a finally clause and an except clause.","ans":true},{"label":"A try statement can have one or more finally clauses.","ans":false}],"ex":"[1]True — multiple except blocks allowed. [2]True — finally can stand alone. [3]True — try/except/finally together valid. [4]False — only ONE finally per try block."},
+{"id":32,"src":"PYTHON","topic":"Dictionaries / Data Types","type":"dd-grid","q":"You create the following program to locate a conference room.\n@@CODE@@\n01 rooms = {1: 'Foyer', 2: 'Conference Room'}\n02 room = input('Enter the room number: ')\n03 if not room in rooms:\n04     print('Room does not exist.')\n05 else:\n06     print(\"The room name is \" + rooms[room])\n@@ENDCODE@@\nColleagues report incorrect results. Evaluate the code and answer the questions.","rows":[{"label":"Which two data types are stored in the rooms dictionary at line 01?","opts":["int and string","float and bool","bool and string","float and int"],"ans":0},{"label":"What is the data type of room at line 02?","opts":["string","int","float","bool"],"ans":0},{"label":"Why does line 03 fail to find the rooms?","opts":["Mismatched data types","Invalid syntax","Misnamed variables","Logic error"],"ans":0}],"ex":"rooms has int keys (1,2) and string values → int and string. input() always returns str → room is string. Comparing str '1' to int 1 fails → Mismatched data types."},
+{"id":33,"src":"PYTHON","topic":"Testing / Assert","type":"dd-grid","q":"Complete the statements about assert methods by selecting the correct option from each drop-down list.","rows":[{"label":"To test that value of variable a and b are the same use","opts":["assertEqual(a, b)","assertIs(a, b)","assertIn(a, b)","assertNotEqual(a, b)"],"ans":0},{"label":"To test that the objects a and b are the same use","opts":["assertEqual(a, b)","assertIs(a, b)","assertIn(a, b)","assertNotEqual(a, b)"],"ans":1},{"label":"To test whether a value exists in a list use","opts":["assertEqual(a, b)","assertIs(a, b)","assertIn(a, b)","assertNotEqual(a, b)"],"ans":2}],"ex":"assertEqual checks value equality (==). assertIs checks identity (is — same object). assertIn checks membership (in operator)."},
+{"id":34,"src":"PYTHON","topic":"Loops / Patterns","type":"mc","q":"You are writing code to create an E shape from asterisks. Five lines: four asterisks on rows 1,3,5 and one asterisk on rows 2,4.\n@@CODE@@\nresult_str = \"\";\nfor row in range(1, [?] ):\n    for column in range(1, [?] ):\n        if(row == 1 or row == 3 or row == 5):\n            result_str = result_str + \"*\"\n        elif column == 1:\n            result_str = result_str + \"*\"\n    result_str = result_str + \"\\n\"\nprint(result_str);\n@@ENDCODE@@\nWhat values go in the two blanks? (first blank, second blank)","opts":["A. 6 and 5","B. 5 and 4","C. 6 and 4","D. 5 and 5"],"ans":0,"ex":"range(1, 6) generates rows 1,2,3,4,5 — five rows. range(1, 5) generates columns 1,2,3,4 — four columns. Answer: A (6 and 5)."},
+{"id":35,"src":"PYTHON","topic":"Functions / Loops","type":"drag-order","q":"You are writing a Python function that must:\n- Accept a list and a string as parameters.\n- Search for the string in the list.\n- If found, print a message and stop iterating.\n- If not found, print a message indicating not found.\n\nIn which order should you arrange the code segments?","pool":[{"id":"E","label":"def search(items, term):"},{"id":"A","label":"    for i in range(len(items)):"},{"id":"C","label":"        if items[i] == term:\n            print(\"{0} was found.\".format(term))"},{"id":"D","label":"            break"},{"id":"B","label":"    else:\n        print(\"{0} was not found.\".format(term))"}],"slots":5,"ans":["E","A","C","D","B"],"ex":"Define function (E) → for loop (A) → if match found (C) → break to stop (D) → else for not found (B). Answer: EACDB."},
+{"id":36,"src":"PYTHON","topic":"Functions / Default Parameters","type":"tf-grid","q":"You are writing a function that increments the player score.\n@@CODE@@\n01 def increment_score(score, bonus, points):\n02     if bonus == True:\n03         points = points * 2\n04     score = score + points\n05     return score\n06 points = 5\n07 score = 10\n08 new_score = increment_score(score, True, points)\n@@ENDCODE@@\nFor each of the following statements, select True or False.","rows":[{"label":"To meet requirements, line 01 must change to:\ndef increment_score(score, bonus, points = 1):","ans":true},{"label":"After any parameter is defined with a default value, all parameters to the right must also have default values.","ans":true},{"label":"If the function is called with only two parameters, the value of the third parameter will be None.","ans":false},{"label":"Line 03 will also modify the value of the variable points declared at line 06.","ans":false}],"ex":"[1]True — points=1 default satisfies requirement. [2]True — Python rule for default params. [3]False — missing arg raises TypeError, not None. [4]False — integers passed by value; local copy doesn't affect outer. Answer: True, True, False, False."},
+{"id":37,"src":"PYTHON","topic":"Input / Format Strings","type":"code-dd","q":"A food company needs a simple survey program. It must accept ratings (1-5 star) and return the average rounded to two decimal places.\n\nComplete the code by selecting the correct code segment from each drop-down list.","code":[{"t":"sum = count = done = 0"},{"t":"average = 0.0"},{"t":"while done != -1:"},{"t":"    rating = ","dd":"d1","opts":["float(input(\"Enter next rating(1-5, -1 for done)\"))","input(\"Enter next rating(1-5, -1 for done)\")","int(input(\"Enter next rating(1-5, -1 for done)\"))"],"ans":0},{"t":"    if rating == -1:"},{"t":"        break"},{"t":"    sum += rating"},{"t":"    count += 1"},{"t":"average = float(sum / count)"},{"t":"","dd":"d2","opts":["print(\"The average star rating for the new coffee is \"","output(\"The average star rating for the new coffee is \"","printline(\"The average star rating for the new coffee is \""],"ans":0},{"t":" + ","dd":"d3","opts":["format(average, '.2f')","format(average, '.2d')","{average, \".2f\"}"],"ans":0},{"t":")"}],"ex":"[d1]=float(input()) — accepts decimal ratings. [d2]=print() — Python's output function. [d3]=format(average, '.2f') — 2 decimal places."},
+{"id":38,"src":"PYTHON","topic":"Loops / Random","type":"drag-order","q":"You are creating a Python program that lets a user guess a number from 1 to 10. User is allowed up to 3 guesses. If the user guesses correctly, stop asking.\n@@CODE@@\nfrom random import randint\ntarget = randint(1,10)\nchance = 1\nprint(\"Guess an integer from 1 to 10. You will have 3 chances.\")\n[LINE 05]\n    guess = int(input(\"Guess an integer: \"))\n    if guess > target:\n        print(\"Guess is too high\")\n    elif guess < target:\n        print(\"Guess is too low\")\n    else:\n        print(\"Guess is just right!\")\n    [LINE 13]\n    [LINE 14]\n@@ENDCODE@@\nMove the appropriate code segments to the correct locations.","pool":[{"id":"A","label":"while chance <= 3:"},{"id":"B","label":"while chance < 3:"},{"id":"C","label":"break"},{"id":"D","label":"pass"},{"id":"E","label":"chance += 1"}],"slots":3,"ans":["A","C","E"],"ex":"Line 05: while chance<=3 — allows exactly 3 tries (1,2,3). Line 13: break — exits when guess is correct. Line 14: chance+=1 — increments counter. Answer: A, C, E."},
+{"id":39,"src":"PYTHON","topic":"Debugging / Loops","type":"dd-grid","q":"A company asks you to debug payroll code.\n@@CODE@@\nemployee_pay = [15000, 120000, 35000, 45000]\ncount = 0\nsum = 0\nfor index in range(0, len(employee_pay) - 1):\n    count += 1\n    sum += employee_pay[index]\naverage = sum // count\n@@ENDCODE@@\nSelect the appropriate code segments to fix the two errors.","rows":[{"label":"Which range should replace range(0, len(employee_pay) - 1)?","opts":["range(len(employee_pay))","range(size(employee_pay))","range(len(employee_pay)+1)","range(len(employee_pay)-1)"],"ans":0},{"label":"Which average calculation should replace sum // count?","opts":["sum / count","sum ** count","sum * count","sum // count"],"ans":0}],"ex":"[d1] range(len(employee_pay)) — no -1, includes all 4 employees. [d2] sum/count — regular division for average. // truncates (wrong)."},
+{"id":40,"src":"PYTHON","topic":"Functions","type":"checkbox","q":"A bicycle company is creating a program that allows customers to log miles biked.\n@@CODE@@\n01\n02     name = input(\"What is your name? \")\n03     return name\n04\n05     calories = miles * calories_per_mile\n07     return calories\n08 distance = int(input(\"How many miles did you bike this week? \"))\n09 burn_rate = 50\n10 biker = get_name()\n11 calories_burned = calc_calories(distance, burn_rate)\n12 print(biker, \", you burned about\", calories_burned, \"calories.\")\n@@ENDCODE@@\nYou need to define the two required functions. Which two code segments should you use for line 01 and line 04? (Choose 2.)","opts":["A. 01 def get_name():","B. 01 def get_name(biker):","C. 01 def get_name(name):","D. 04 def calc_calories():","E. 04 def calc_calories(miles, burn_rate):","F. 04 def calc_calories(miles, calories_per_mile):"],"ans":[0,4],"ex":"get_name() — no params (it prompts inside). calc_calories is called as calc_calories(distance, burn_rate), so params must match. Answer: A and E."},
+{"id":41,"src":"REV","topic":"Input / Data Types","type":"mc","q":"The ABC company has hired you as an intern on the coding team that creates e-commerce applications.\n\nYou must write a script that asks the user for a value. The value must be used as a whole number in a calculation, even if the user enters a decimal value.\n\nYou need to write the code to meet the requirements. Which code segment should you use?","opts":["A. totalItems = input(\"How many items would you like?\")","B. totalItems = float(input(\"How many items would you like?\"))","C. totalItems = str(input(\"How many items would you like?\"))","D. totalItems = int(input(\"How many items would you like?\"))"],"ans":3,"ex":"int() converts the input to a whole number, truncating any decimal. The question says 'whole number' so int() is correct. Answer: D."},
+{"id":42,"src":"REV","topic":"Strings / Type Conversion","type":"mc","q":"You are creating a Python program that shows a congratulation message to employees on their service anniversary.\n\nYou need to calculate the number of years of service and print a congratulatory message. You need to complete the program. Which code should you use at line 03?","opts":["A. print(\"Congratulations on\" + (int(end)-int(start)) + \"years of service!\")","B. print(\"Congratulations on\" + str(int(end)-int(start)) + \"years of service!\")","C. print(\"Congratulations on\" + int(end - start) + \"years of service!\")","D. print(\"Congratulations on\" + str(end - start)) + \"years of service!\")"],"ans":1,"ex":"input() returns str. Must convert to int for math, then str for string concatenation. B: str(int(end)-int(start)) correctly converts to int for subtraction then back to str. Answer: B."},
+{"id":43,"src":"REV","topic":"Arithmetic","type":"mc","q":"Evaluate the following Python arithmetic expression:\n@@CODE@@\n3 + 4 * 2 ** 1\n@@ENDCODE@@\nWhat is the result?","opts":["A. 3","B. 11","C. 15","D. 69"],"ans":1,"ex":"Order: ** first: 2**1=2. Then *: 4*2=8. Then +: 3+8=11. Answer: B (11)."},
+{"id":44,"src":"REV","topic":"Lists / Slicing","type":"checkbox","q":"A list named employees contains 200 employee names, the last five being company management. You need to slice the list to display all employees EXCLUDING management.\n\nWhich two code segments should you use? (Choose two.)","opts":["A. employees[1:-4]","B. employees[:-5]","C. employees[1:-5]","D. employees[0:-4]","E. employees[0:-5]"],"ans":[1,4],"ex":"employees[:-5] and employees[0:-5] both start from index 0 and stop before the last 5, giving 195 employees. Answer: B and E."},
+{"id":45,"src":"REV","topic":"Math Module","type":"checkbox","q":"You are creating a function that manipulates a number. The function has the following requirements:\n- A float is passed into the function\n- The function must take the absolute value of the float\n- Any decimal points after the integer must be removed\n\nWhich two math functions should you use? (Choose two.)","opts":["A. math.fmod(x)","B. math.frexp(x)","C. math.floor(x)","D. math.ceil(x)","E. math.fabs(x)"],"ans":[2,4],"ex":"math.floor(x) returns the largest integer <= x (removes decimals). math.fabs(x) returns the absolute value of x. Answer: C and E."},
+{"id":46,"src":"REV","topic":"Modules / Import","type":"mc","q":"You are writing an application that uses the sqrt function. The program must reference the function using the name squareRoot.\n\nYou need to import the function. Which code segment should you use?","opts":["A. import math.sqrt as squareRoot","B. import sqrt from math as squareRoot","C. from math import sqrt as squareRoot","D. from math.sqrt as squareRoot"],"ans":2,"ex":"from math import sqrt as squareRoot — imports sqrt from math and aliases it as squareRoot. Answer: C."},
+{"id":47,"src":"REV","topic":"Random Module","type":"checkbox","q":"You are writing code that generates a random integer with a minimum value of 5 and a maximum value of 11.\n\nWhich two functions should you use? (Choose two.)","opts":["A. random.randint(5, 12)","B. random.randint(5, 11)","C. random.randrange(5, 12, 1)","D. random.randrange(5, 11, 1)"],"ans":[1,2],"ex":"randint(5,11) is inclusive on both ends → gives 5 to 11. randrange(5,12,1) — stop=12 is exclusive → gives 5,6,...,11. Answer: B and C."},
+{"id":48,"src":"REV","topic":"File Handling","type":"mc","q":"You develop a Python application for your school.\n\nYou need to read and write data to a text file. If the file does not exist, it must be created. If the file has content, the content must be removed.\n\nWhich code should you use?","opts":["A. open(\"local_data\", \"r\")","B. open(\"local_data\", \"r+\")","C. open(\"local_data\", \"w+\")","D. open(\"local_data\", \"w\")"],"ans":2,"ex":"'w+' opens for reading AND writing, creates if not exists, AND truncates (removes content) if exists. 'r+' does not create. 'w' does not allow reading. Answer: C."},
+{"id":49,"src":"REV","topic":"Input / Output","type":"mc","q":"You develop a Python application for your company.\n\nYou need to accept input from the user and print that information to the user screen.\n\nYou have started with the following code. Line numbers are included for reference only.\n\nWhich code should you write at line 02?","opts":["A. name = input","B. input(\"name\")","C. input(name)","D. name = input()"],"ans":3,"ex":"name = input() calls the input function and stores the returned string in 'name'. Answer: D."},
+{"id":50,"src":"REV","topic":"Debugging / Indentation","type":"checkbox","q":"You are creating a function that reads a data file and prints each line of the file.\n@@CODE@@\n01 import os\n02 def read_file(file):\n03     line = None\n04     if os.path.isfile(file):\n05         data = open(file,'r')\n06 while line != '':\n07     line = data.readline()\n08     print(line)\n@@ENDCODE@@\nThe code attempts to read the file even if the file does not exist.\n\nYou need to correct the code. Which three lines have indentation problems? (Choose three.)","opts":["A. Line 01","B. Line 02","C. Line 03","D. Line 04","E. Line 05","F. Line 06","G. Line 07","H. Line 08"],"ans":[5,6,7],"ex":"Lines 06, 07, 08 (F, G, H) need to be indented inside the if block so they only execute when the file exists. Answer: F, G, H."},
+{"id":51,"src":"REV","topic":"File Handling","type":"mc","q":"You write the following code:\n@@CODE@@\nf = open(\"out.txt\", \"a\")\nf.write(\"some text\")\nf.close()\n@@ENDCODE@@\nThe out.txt file does not exist. You run the code. The code will execute without error.\n\nReview the underlined text. If it makes the statement correct, select 'No change is needed'. If the statement is incorrect, select the answer choice that makes the statement correct.","opts":["A. No change is needed","B. The code runs, but generates a logic error","C. The code will generate a runtime error","D. The code will generate a syntax error"],"ans":0,"ex":"'a' mode (append) creates the file if it does not exist and appends to it. No error occurs. The statement 'will execute without error' is correct. Answer: A."},
+{"id":52,"src":"REV","topic":"Data Types","type":"mc","q":"You are writing a Python program that handles a wide variety of data.\n\nYou need to ensure that the program handles the data correctly so that it can be stored in the database correctly.\n\nMatch the data type to the code segment: Which data type matches zip = \"81000\"?","opts":["A. int","B. bool","C. float","D. str"],"ans":3,"ex":"zip = \"81000\" — the value is in quotes, so it is a string (str). Even though it looks like a number, the quotes make it str. Answer: D."},
+{"id":53,"src":"FEU","topic":"Data Types / Variables","type":"tf-grid","q":"Evaluate each situation regarding data types and answer Yes if it is true or No if it is false.","rows":[{"label":"Python makes the distinction between integers and floating variables.","ans":true},{"label":"When declaring variables in Python, a data type must be specified.","ans":false},{"label":"When setting a boolean variable, the value must start with a capital letter.","ans":true}],"ex":"Python distinguishes int from float (True). Python is dynamically typed — no declaration needed (False/No). Boolean values are True/False with capital letters (True/Yes)."},
+{"id":54,"src":"FEU","topic":"Data Types / Conversion","type":"code-dd","q":"A developer wants to make sure a serial number cannot be used in a calculation and that a dollar amount entered as a whole number can have decimals. Then, a message should be displayed to tell a customer the serial number and price for the product.\n\nUsing the dropdown arrows, fill in the code to use the proper functions to convert the data to the necessary data types.\n@@CODE@@\nserialnumber = [d1] (55555)\namount = [d2] (44)\nmessage = \"The serial number of the project is\" [d3] serialnumber [d4] \"and it will cost\", amount, \".\"\n@@ENDCODE@@","code":[{"t":"serialnumber = ","dd":"d1","opts":["str","int","float","bool"],"ans":0},{"t":"(55555)"},{"t":"amount = ","dd":"d2","opts":["str","int","float","bool"],"ans":2},{"t":"(44)"},{"t":"message = (\"The serial number of the project is\", serialnumber, \"and it will cost\", amount, \".\")"}],"ex":"str(55555) — serial number cannot be used in calculation so make it a string. float(44) — dollar amount needs decimals so use float. Commas are needed (not + sign) because these are different data types."},
+{"id":55,"src":"FEU","topic":"Strings / Slicing","type":"mc","q":"A developer needs to write code to reverse the character output of a product code. Which variable declaration will reverse one of the product codes?","opts":["A. [:1]","B. [1:]","C. [::-1]","D. [-1:]"],"ans":2,"ex":"To reverse text within a value, use a reverse slice [::-1]. [:1] does not do a slice. [1:] slices off the first character. [-1:] slices off the last character of text. Answer: C."},
+{"id":56,"src":"FEU","topic":"Data Types / Functions","type":"drag-order","q":"A warehouse manager has partial safety kits in inventory, but needs to make sure that the count of kits is presented as a whole number with the number of complete sets on display. Drag the appropriate function to the missing code area to convert the inventoryCount variable to a value of 19.\n@@CODE@@\ninventoryCount = 19.95\nprint(\"We have \" + [DRAG HERE] (inventoryCount) + \" complete units in stock.\")\n@@ENDCODE@@\nDrag the correct function from the pool.","pool":[{"id":"round","label":"round"},{"id":"floor","label":"floor"},{"id":"ceil","label":"ceil"},{"id":"int","label":"int"}],"slots":1,"ans":["int"],"ex":"int(19.95) = 19 — extracts the whole number, truncating the decimal. round() would give 20. floor() gives 19 but is from math module. ceil() gives 20. int() is the correct answer."},
+{"id":57,"src":"FEU","topic":"Lists / Sorting","type":"drag-order","q":"A developer needs to build a data structure with animals and then sort the structure. Using drag and drop, drag the following lines of code into the correct order to produce this output:\nBears\nJaguars\nLions\nPanthers","pool":[{"id":"A","label":"animals = [\"Bears\", \"Panthers\", \"Lions\"]"},{"id":"B","label":"animals.append(\"Jaguars\")"},{"id":"C","label":"animals.sort()"},{"id":"D","label":"for animal in animals:"},{"id":"E","label":"print(animal)"},{"id":"F","label":"animals.add(\"Jaguars\")"},{"id":"G","label":"print (animal)"},{"id":"H","label":"for animal in animals {"}],"slots":5,"ans":["A","B","C","D","E"],"ex":"Step 1: Create list with 3 animals. Step 2: append() Jaguars. Step 3: sort() alphabetically. Step 4: for loop. Step 5: print each animal. Note: use append() not add()."},
+{"id":58,"src":"FEU","topic":"Lists / Indexing","type":"checkbox","q":"Analyze this code example:\n@@CODE@@\npieces = [\"king\", \"queen\", \"rook\", \"bishop\", \"knight\", \"pawn\"]\npieces.sort()\n@@ENDCODE@@\nAfter sort(), the list becomes: ['bishop','king','knight','pawn','queen','rook'].\nWhich two commands will display the rook? (Choose two.)","opts":["A. print(pieces[5])","B. print(pieces[3])","C. print(pieces[6])","D. print(pieces[-1])"],"ans":[0,3],"ex":"After sort: ['bishop','king','knight','pawn','queen','rook']. rook is at index 5. print(pieces[5]) → rook. print(pieces[-1]) → last item = rook. Answer: A and D."},
+{"id":59,"src":"FEU","topic":"Operators / Precedence","type":"mc","q":"Analyze the following code:\n@@CODE@@\nx = 5\ny = 3\nz = x + y > 7 and x * y < 15 or x - y > 2\n@@ENDCODE@@\nWhich expression is performed last for calculating the value of z?","opts":["A. x + y > 7 and x * y < 15","B. z =","C. x - y > 2","D. x * y < 15 or x - y > 2"],"ans":1,"ex":"Python evaluates: arithmetic first (+,*,-), then comparisons (>/<), then 'and', then 'or', and LAST the assignment (z =). The assignment z = is always performed last. Answer: B."},
+{"id":60,"src":"FEU","topic":"Operators / Variables","type":"tf-grid","q":"Evaluate each of these variables and assignments and then indicate, for each expression, Yes if the expression is true or No if it is false.\n@@CODE@@\na = 100 - 70 / 7\nb = (35 % 15) // 2\nc = -3 ** 2\n@@ENDCODE@@\nFor each comparison statement, select Yes if it is true or No if it is false.","rows":[{"label":"a == 90","ans":true},{"label":"b == 2.5","ans":false},{"label":"c == -9","ans":true}],"ex":"a = 100 - 70/7 = 100 - 10 = 90 → a==90 is Yes. b = (35%15)//2 = 5//2 = 2 → b==2.5 is No. c = -(3**2) = -9 → c==-9 is Yes."},
+{"id":61,"src":"FEU","topic":"Conditionals / Code-DD","type":"code-dd","q":"As part of a student app, the following messages need to be delivered for the following grades:\n- Grade 100 → Outstanding\n- Grade 90-99 → Great\n- Grade 71-89 → You are doing well. Strive to improve.\n- Grade 70 and under → Study hard\n\nUse this information and the dropdown arrows to complete the code as needed.","code":[{"t":"if grade ","dd":"d1","opts":["== 100:","<= 100:","!= 100:","< 100:"],"ans":0},{"t":"    print(\"Outstanding\")"},{"t":"elif grade ","dd":"d2","opts":[">= 90:","== 90:","<= 99:","< 90:"],"ans":0},{"t":"    print(\"Great\")"},{"t":"elif grade ","dd":"d3","opts":["<= 70:","< 70:","<= 71:","> 70:"],"ans":0},{"t":"    print(\"Study hard\")"},{"t":"else:"},{"t":"    print(\"You are doing well. Strive to improve\")"}],"ex":"if grade == 100: Outstanding. elif grade >= 90: Great. elif grade <= 70: Study hard. else (71-89): You are doing well."},
+{"id":62,"src":"FEU","topic":"Boolean / Operators","type":"tf-grid","q":"Look at the following code. For each statement, select Yes if the statement is True from a Boolean standpoint and No if the statement is False from a Boolean standpoint.\n@@CODE@@\na = 5\nb = 3\nc = b\nb = a\n@@ENDCODE@@","rows":[{"label":"a == b","ans":true},{"label":"a is b","ans":true},{"label":"b == 3","ans":false},{"label":"c is b","ans":false}],"ex":"After c=b, b=a: a=5, b=5, c=3. a==b → 5==5 → Yes. a is b → both point to same int 5 object → Yes (small integers are cached). b==3 → 5==3 → No. c is b → c=3, b=5, different objects → No."},
+{"id":63,"src":"FEU","topic":"Operators / Membership","type":"code-dd","q":"Look at the following code and then select the correct keyword to use to check to see if the word 'nine' is part of the quote. If this code runs, it should return a value of True.\n@@CODE@@\nquote = \"A stitch in time saves nine\"\nprint (\"nine\" [d1] quote)\n@@ENDCODE@@","code":[{"t":"quote = \"A stitch in time saves nine\""},{"t":"print (\"nine\" ","dd":"d1","opts":["in","not in","is","=="],"ans":0},{"t":" quote)"}],"ex":"The 'in' keyword is used as a containment keyword. It checks to see if a number or text is inside of a variable. print(\"nine\" in quote) returns True. Answer: in."},
+{"id":64,"src":"FEU","topic":"Operators / Arithmetic","type":"dd-grid","q":"The following variables have been assigned the following values:\na = 10\nb = 3\n\nUsing the dropdown arrows, match each operator to the desired result for each calculation.","rows":[{"label":"a [?] b = 13","opts":["+","-","*","/","//","%"],"ans":0},{"label":"a [?] b = 7","opts":["+","-","*","/","//","%"],"ans":1},{"label":"a [?] b = 3.33","opts":["+","-","*","/","//","%"],"ans":3},{"label":"a [?] b = 3","opts":["+","-","*","/","//","%"],"ans":4},{"label":"a [?] 3 = 1","opts":["+","-","*","/","//","%"],"ans":5}],"ex":"a+b=13 (+). a-b=7 (-). a/b=3.33 (/). a//b=3 (floor div). a%3=1 (modulus, remainder of 10÷3)."},
+{"id":65,"src":"FEU","topic":"Loops / While","type":"code-dd","q":"You are trying to loop through some values retrieved from a list. You want the list to keep printing these values, but if the list sees a value of 'end of day', then the printing should stop.\n\nSelect the missing code examples to finish writing this code block.","code":[{"t":"schedule = [\"Opening Comments\", \"Breakfast\", \"Breakout Session 1\", \"Lunch\", \"Breakout Session 2\", \"End of Day\", \"Opening Comments\", \"Breakfast\"]"},{"t":"scheduledEvent = 0"},{"t":"","dd":"d1","opts":["while","for","if"],"ans":0},{"t":" (scheduledEvent < len(schedule)):"},{"t":"    print(schedule[scheduledEvent])"},{"t":"    if schedule[scheduledEvent] == \"End of Day\":"},{"t":"        ","dd":"d2","opts":["break","continue","pass","return"],"ans":0},{"t":"    else:"},{"t":"        ","dd":"d3","opts":["scheduledEvent +=1","scheduledEvent -=1","scheduledEvent = 0","pass"],"ans":0}],"ex":"[d1]=while: condition-based loop. [d2]=break: stops when 'End of Day' is found. [d3]=scheduledEvent +=1: advances to next item."},
+{"id":66,"src":"FEU","topic":"Loops / For Range","type":"code-dd","q":"The following code example needs to print the number of minutes per day to walk, starting with 10 minutes a day in week 1 and ending with 50 minutes a day in week 5.\n\nChoose the correct line of code to start this iteration and finish this code example.","code":[{"t":"","dd":"d1","opts":["for week in range(1,6):","for week in range(1,5):","for week in range(0,5):","while week in range(1,6):"],"ans":0},{"t":"    print(f\"You should walk for {week * 10} minutes in {week}\")"}],"ex":"range(1,6) generates 1,2,3,4,5 — five weeks. Week 1: 10 min, Week 5: 50 min. As this loop runs a fixed number of times, a for loop is needed. Answer: for week in range(1,6)."},
+{"id":67,"src":"FEU","topic":"Loops / Pass","type":"mc","q":"A developer needs to add, to an existing app, code that will print a message a set number of times. However, the developer does not yet know the message but the variables used in the loop for a message are used elsewhere in the app. Which keyword, when added to the end of the code, will serve as a placeholder for future text?\n@@CODE@@\nfor x in range(1,5):\n@@ENDCODE@@","opts":["A. While","B. Pass","C. Continue","D. Break"],"ans":1,"ex":"Pass is a placeholder keyword in Python. It does nothing but allows the loop structure to be syntactically complete while the developer adds content later. Answer: B (Pass)."},
+{"id":68,"src":"FEU","topic":"Functions / Def","type":"code-dd","q":"Complete the code example to build a function that does the following:\n- Its name is calcSubtotal\n- The function takes an amount and a sales tax rate and calculates a subtotal\n- The new subtotal is returned\n\nFill in the code needed to finish building the function.","code":[{"t":"","dd":"d1","opts":["def","class","function","void"],"ans":0},{"t":" calcSubtotal(","dd":"d2","opts":["amount, salesTaxRate","amount","salesTaxRate","amount, salesTax, rate"],"ans":0},{"t":"):"},{"t":"    subtotal = amount * (1 + salesTaxRate)"},{"t":"    ","dd":"d3","opts":["return subtotal","return amount","return salesTaxRate","print(subtotal)"],"ans":0}],"ex":"def keyword indicates a function. The function takes amount and salesTaxRate as parameters. return subtotal returns the calculated value. Complete: def calcSubtotal(amount, salesTaxRate): ... return subtotal."},
+{"id":69,"src":"FEU","topic":"Functions / Calling","type":"mc","q":"Take a look at the following function:\n@@CODE@@\ndef subtotal(order_amt, sales_tax):\n    subtotal = float(order_amt) * (1 + float(sales_tax))\n    return subtotal\n@@ENDCODE@@\nWhich code example properly calls the function and returns a calculation, stored in a variable called order_total?","opts":["A. order_total = call subtotal(500,.07)","B. order_total(subtotal(500,.07))","C. order_total = subtotal(500,.07)","D. order_total = def subtotal(500, .07)"],"ans":2,"ex":"To call a function and store the result: variable = function_name(arguments). 'call' is not Python syntax. No keyword needed. order_total = subtotal(500,.07) is correct. Answer: C."},
+{"id":70,"src":"FEU","topic":"Functions / Logic","type":"mc","q":"Take a look at the following code example, used to calculate a subtotal for an order:\n@@CODE@@\ndef calcTotal(taxable, amount, salesTax, shipping):\n    if taxable == \"Yes\":\n        subtotal = amount + (1 * salesTax) + shipping\n    elif shipping == 0:\n        pass\n    else:\n        subtotal = amount + shipping\n    return subtotal\norder1 = calcTotal(\"No\", 500, .07, 0)\nprint (\"Your order total is \", order1)\n@@ENDCODE@@\nWhat is the amount of order1?","opts":["A. null","B. 500.07","C. 500","D. 535"],"ans":0,"ex":"taxable='No' so first branch skipped. shipping==0 so elif branch: pass (does nothing, subtotal not set). else not reached. return subtotal — subtotal was never assigned → NameError/null. Answer: A (null/error)."},
+{"id":71,"src":"FEU","topic":"Comments / Syntax","type":"mc","q":"In Python, which character(s) should be placed before text in a line of code to make that line of code a comment?","opts":["A. '","B. /*","C. #","D. //"],"ans":2,"ex":"Python uses # for single-line comments. /* */ is C/Java style. // is used in other languages but not Python. ' is a string delimiter. Answer: C (#)."},
+{"id":72,"src":"FEU","topic":"Output / F-strings","type":"code-dd","q":"Look at the following code example and then indicate which symbol is needed in the missing area to have the print statement for the sales representative output on a single line.\n@@CODE@@\nimport string\nannualSales = 500000\nif annualSales >= 700000:\n    print(\"Great year\")\nelif annualSales >= 300000:\n    print(\"Decent year\")\nelse:\n    print(\"Better luck next year\")\nprint(\"Thank you for your efforts\")\nprint(f\"Your sales representative is Nicole, you are in the East region, \" [d1]\n\"and you are based in the Potomac office.\")\n@@ENDCODE@@","code":[{"t":"print(f\"Your sales representative is Nicole, you are in the East region, \" ","dd":"d1","opts":["\\","\"\\\"\"","+","\"\""],  "ans":0},{"t":"\"and you are based in the Potomac office.\")"}],"ex":"The backslash \\ is used to continue a string literal onto the next line. This allows the print statement to span multiple lines while outputting on a single line. Answer: \\."},
+{"id":73,"src":"FEU","topic":"File Handling","type":"drag-order","q":"Using drag and drop, drag over the lines of code that will accomplish the following:\n- Open the shirts file in a mode to where it cannot be written to\n- Read the contents of the entire file\n- Print the contents of the entire file\n\nNot every line of code will be used.","pool":[{"id":"A","label":"print(shirtFileContents)"},{"id":"B","label":"shirtFileContents = shirtFile.read()"},{"id":"C","label":"for shirtLines = range(shirtFile):"},{"id":"D","label":"shirtFile = open(\"shirts.txt\",\"a\")"},{"id":"E","label":"shirtFile = open(\"shirts.txt\", \"r\")"}],"slots":3,"ans":["E","B","A"],"ex":"Line 1: open in read mode 'r' (cannot be written to). Line 2: .read() reads entire file. Line 3: print the contents. Answer: shirtFile = open(\"shirts.txt\", \"r\") → .read() → print."},
+{"id":74,"src":"FEU","topic":"Testing / Unit Test","type":"code-dd","q":"A developer is starting to build a unit test and needs help figuring out the built-in module that is needed for the test, the way to check to see if the unit test is run as the main module, and the actual unit test to run to see if two values are equal to each other.\n\nUsing the dropdown arrows, fill in the code needed to finish building the unit test.","code":[{"t":"import unittest"},{"t":"a = 3"},{"t":"b = 6"},{"t":"class Test_Example_UnitTest(unittest.","dd":"d1","opts":["TestCase","TestSuite","TestResult","Test"],"ans":0},{"t":" ):"},{"t":"    def test_equal(self):"},{"t":"        self.","dd":"d2","opts":["assertEqual","assertIs","assertTrue","assertIn"],"ans":0},{"t":"(2 + 8, a + b)"},{"t":"if ","dd":"d3","opts":["__name__","__main__","__test__","__class__"],"ans":0},{"t":" == '__main__':"},{"t":"    unittest.main()"}],"ex":"unittest.TestCase is the base class for unit tests. assertEqual(x,y) tests if two values are equal. __name__ == '__main__' checks if the script is run as the main module."},
+{"id":75,"src":"FEU","topic":"File Handling / OS","type":"code-dd","q":"In the following code example, add the necessary code to tell Python to read and print the text file being opened, if the file already exists. If the file does not exist, print a message indicating as such.","code":[{"t":"import os.path"},{"t":"if os.path.","dd":"d1","opts":["exists","isfile","isdir","exists()"],"ans":0},{"t":"('work.txt') == True:"},{"t":"    workFile = open('work.txt', 'r')"},{"t":"    workFileFirstLine = workFile.","dd":"d2","opts":["read()","readline()","readlines()","write()"],"ans":0},{"t":"else:"},{"t":"    print(\"The work file is not in this folder.\")"}],"ex":"os.path.exists() checks if a path exists. workFile.read() reads the entire file content. The complete code checks existence first, then reads if found, else prints message."},
+{"id":76,"src":"FEU","topic":"Loops / While Input Validation","type":"drag-order","q":"A junior Python programmer wants to have a user input a location and then have the location print on the screen. The developer wants to tell the user to enter North, South, East, or West for a location and have the user try again if a proper location is not entered or print the location if the location is North, South, East, or West.\n\nLocation should be the first variable declared. Not every line of code will be used. Arrange the code in the correct order.","pool":[{"id":"A","label":"location = [\"North\", \"South\", \"West\", \"East\"]"},{"id":"B","label":"response = input(\"Enter North, South, West, or East for a location.\")"},{"id":"C","label":"while response not in location:"},{"id":"D","label":"print(\"Try again.\")"},{"id":"E","label":"response = input(\"Enter North, South, West, or East for a location.\")"},{"id":"F","label":"print(response)"},{"id":"G","label":"while response not in location:"}],"slots":6,"ans":["A","B","C","D","E","F"],"ex":"1: Declare location list. 2: First input prompt. 3: while loop checks if invalid. 4: print Try again. 5: Re-prompt. 6: print valid response."},
+{"id":77,"src":"FEU","topic":"Output / F-strings","type":"code-dd","q":"Using the dropdown arrow, add the symbol needed to get the number of items to print instead of {items}.\n@@CODE@@\nprice = 9.95\nitems= 15\nprint([?] \"We have {items} items in stock.\")\n@@ENDCODE@@","code":[{"t":"price = 9.95"},{"t":"items= 15"},{"t":"print(","dd":"d1","opts":["f","\\","format","str"],"ans":0},{"t":"\"We have {items} items in stock.\")"}],"ex":"The letter f before the string tells Python that the following text will be formatted text, and the text in {} should refer to a variable. print(f\"We have {items} items in stock.\"). Answer: f."},
+{"id":78,"src":"FEU","topic":"File Handling / With","type":"checkbox","q":"Evaluate the following code that writes a message to an existing log file at the start of each day:\n@@CODE@@\nwith open('log.txt', 'w') as file:\n    file.write('Daily Log')\n    file.close()\n@@ENDCODE@@\nWhich statements about the code are true? (Choose two.)","opts":["A. The close function is not needed.","B. A file.open() statement needs to be added at the beginning of the with statement.","C. The log file is overwritten each time it is opened.","D. The text in the write function adds itself to the end of the log file."],"ans":[0,2],"ex":"'with open()' automatically closes the file, so file.close() is redundant (A is true). Mode 'w' overwrites the file each time it is opened (C is true). 'a' mode would append. Answer: A and C."},
+{"id":79,"src":"FEU","topic":"Modules / sys.argv","type":"mc","q":"When using the sys.argv[0] command as part of running a Python app in a command prompt, what does the 0 represent in sys.argv?","opts":["A. The first function in the file","B. The file name","C. The main class in the file","D. The first argument in a function"],"ans":1,"ex":"sys.argv is a list of command-line arguments. sys.argv[0] is always the name of the script file being run. Index 0 = file name. Answer: B."},
+{"id":80,"src":"FEU","topic":"Debugging / Operators","type":"mc","q":"Take a look at the following code example:\n@@CODE@@\ncarLoan = 20000\nintRate = 1.05\nlicenseFee = 500\ntotalLoan = carLoan + licenseFee * intRate\n@@ENDCODE@@\nA user of the app is complaining that the total loan amount is far lower than what is anticipated. Choose the line of code that calculates the loan total based off the interest rate being applied to both the car loan and the license fee.","opts":["A. totalLoan = carLoan + (licenseFee * intRate)","B. totalLoan = carloan - licenseFee * intRate","C. totalLoan = carLoan + licenseFee / intRate","D. totalLoan = (carLoan + licenseFee) * intRate"],"ans":3,"ex":"The interest rate should apply to BOTH carLoan and licenseFee together. (carLoan + licenseFee) * intRate groups them first, then multiplies by rate. Without parentheses, only licenseFee gets multiplied. Answer: D."},
+{"id":81,"src":"FEU","topic":"Testing / assertIs","type":"mc","q":"Evaluate the following anatomy of a unit test, part of a larger block of code.\n@@CODE@@\ndef test_memory(self):\n    a = 3\n    b = a\n    #insert assert test here\n@@ENDCODE@@\nWhich statement will test to see if a and b share the same memory space?","opts":["A. self.assertTrue(a,b)","B. self.assertEqual(a,b)","C. self.assertIn(a,b)","D. self.assertIs(a,b)"],"ans":3,"ex":"self.assertIs(a,b) tests to see if a and b are in the same memory space (same object). assertEqual tests value equality. assertTrue(a==b) tests a statement. assertIn checks if a is in group b. Answer: D."},
+{"id":82,"src":"FEU","topic":"Error Handling","type":"code-dd","q":"The following code example does a simple calculation to divide two numbers. You want to handle any errors gracefully and ensure that the last print statement always prints, even if there is an error.\n\nUsing the dropdown arrows, fill in the missing keywords in the code.","code":[{"t":"","dd":"d1","opts":["try:","if:","def:","class:"],"ans":0},{"t":"    x = float(input(\"Enter a number. \"))"},{"t":"    y = float(input(\"Enter a number to divide by. \"))"},{"t":"    print(f\"The answer is {x/y}.\")"},{"t":"","dd":"d2","opts":["except:","catch:","finally:","else:"],"ans":0},{"t":"    print(\"Uh oh. Did you enter something besides a number? Did you try to divide by zero?\")"},{"t":"","dd":"d3","opts":["else:","except:","finally:","try:"],"ans":0},{"t":"    print(\"You successfully played the division game.\")"},{"t":"","dd":"d4","opts":["finally:","except:","else:","try:"],"ans":0},{"t":"    print(\"Thank you for playing.\")"}],"ex":"try: → code that might fail. except: → handles errors. else: → runs if NO exception occurred. finally: → always runs. Answer: try, except, else, finally."},
+{"id":83,"src":"FEU","topic":"Error Handling / Raise","type":"code-dd","q":"Take a look at the code example below. In the missing code area, indicate the keyword or method necessary to throw an exception that the calling code can catch. Also, indicate the missing keyword to show a block of code no matter the outcome of the try portion of the error handling process.","code":[{"t":"x = float(input(\"Enter a number. \"))"},{"t":"y = float(input(\"Enter a number to divide by. \"))"},{"t":"try:"},{"t":"    print(f\"The answer is {x/y}.\")"},{"t":"except:"},{"t":"    if y==0:"},{"t":"        ","dd":"d1","opts":["raise","throw","except","assert"],"ans":0},{"t":" Exception(\"You cannot divide by zero\")"},{"t":"","dd":"d2","opts":["finally:","else:","except:","try:"],"ans":0},{"t":"    print(\"Thank you for playing.\")"}],"ex":"'raise' is used to throw/raise an exception in Python. 'finally:' runs no matter the outcome — it's the 'always execute' block. Answer: raise, finally."},
+{"id":84,"src":"FEU","topic":"Math Module","type":"mc","q":"An inventory manager needs to take data from calculations — an average inventory number — and have three possible outcomes: the nearest whole number up (upper_bound), the nearest whole number down (lower_bound), and the integer of the whole number (bound). Which functions should be used?\n@@CODE@@\nimport math\naverage_inventory = 77.4\nupperBound = math.[?](average_inventory)\nlowerBound = math.[?](average_inventory)\nbound = math.[?](average_inventory)\n@@ENDCODE@@","opts":["A. ceil, floor, trunc","B. ceil, round, int","C. round, floor, trunc","D. floor, ceil, int"],"ans":0,"ex":"math.ceil() → rounds UP to nearest integer (upper_bound=78). math.floor() → rounds DOWN to nearest integer (lower_bound=77). math.trunc() → removes decimal, gives integer part (bound=77). Answer: A (ceil, floor, trunc)."},
+{"id":85,"src":"FEU","topic":"Random Module","type":"code-dd","q":"A game developer is testing some random number generators. The results should be as follows:\n- result1 should have a random country from a list of countries\n- result2 should display the list in a random order\n- result3 should display two random countries from a list of countries\n\nUsing the dropdown arrows, fill in the code needed to generate the proper random numbers for each variable.","code":[{"t":"import random"},{"t":"countries = ['USA','Canada','Mexico','Japan','Spain','Kenya']"},{"t":"result1 = random.","dd":"d1","opts":["choice(countries)","shuffle(countries)","sample(countries,2)","randint(0,5)"],"ans":0},{"t":"result2 = random.","dd":"d2","opts":["choice(countries)","shuffle(countries)","sample(countries,2)","randint(0,5)"],"ans":1},{"t":"result3 = random.","dd":"d3","opts":["choice(countries)","shuffle(countries)","sample(countries,2)","randint(0,5)"],"ans":2}],"ex":"random.choice() → picks one random item. random.shuffle() → randomizes list order in place. random.sample(list,2) → picks 2 random items without replacement."},
+{"id":86,"src":"FEU","topic":"Modules / Match","type":"drag-order","q":"A new Python developer is learning built-in modules and the methods used in those modules. The developer needs to know the modules used to open text files, find the mean from a series of test scores, make directories within Python, and exit a gaming app when the game is over.\n\nUsing drag and drop, match each method with the built-in module used.\n- open() → ?\n- ceil() → ?\n- mkdir() → ?\n- exit() → ?","pool":[{"id":"io","label":"io"},{"id":"math","label":"math"},{"id":"os","label":"os"},{"id":"sys","label":"sys"}],"slots":4,"ans":["io","math","os","sys"],"ex":"open() is in the io module (file I/O). ceil() is in the math module. mkdir() is in the os module (operating system). exit() is in the sys module. Answer: io, math, os, sys."},
+{"id":87,"src":"FEU","topic":"Math / Circle Area","type":"drag-order","q":"Using the snippets of code below, use the drag-and-drop method to build code that will do the following:\n- Store the actual value of pi in a variable called pi\n- Use pi to calculate the area of a circle (user enters radius as float)\n- Print the result (the area), formatted to two decimal places.\n\nNot every line of code will be used.","pool":[{"id":"A","label":"import math"},{"id":"B","label":"pi = math.pi"},{"id":"C","label":"radius = float(input(\"Enter a radius for a circle.\"))"},{"id":"D","label":"area = pi * radius ** 2"},{"id":"E","label":"print(f\"A circle with a radius of {radius} will have an area of %.2f\" %area)"},{"id":"F","label":"radius = int(input(\"Enter a radius for a circle.\"))"},{"id":"G","label":"area = pi * radius ^ 2"}],"slots":5,"ans":["A","B","C","D","E"],"ex":"1: import math. 2: pi = math.pi. 3: float input for radius. 4: area = pi * radius**2 (not ^). 5: print formatted to 2 decimal places using %.2f. Answer: A, B, C, D, E."},
+{"id":88,"src":"FEU","topic":"Datetime","type":"mc","q":"A developer is building a code block to log a current date and time for app activity. Which code snippet will replace the #current date and time comment with the correct date and time?\n@@CODE@@\nimport datetime\nlog_time = #current date and time\nprint(\"entry time: \", log_time)\n@@ENDCODE@@","opts":["A. datetime.datetime.today()","B. datetime.datetime.strptime()","C. datetime.datetime.now()","D. datetime.datetime.strftime()"],"ans":2,"ex":"datetime.datetime.now() returns the current local date AND time (both date and time components). today() returns only the date. strptime() parses strings. strftime() formats datetime. Answer: C."},
+{"id":89,"src":"FEU","topic":"Loops / Break","type":"mc","q":"Evaluate the following partial code snippet:\n@@CODE@@\ncities = ['Anchorage','Juneau','Fairbanks','Ketchikan','Sitka','Wasilla']\nfor city in range(cities):\n    print(f'{city} is a famous Alaskan city.')\n    if city == 'Ketchikan':\n        break\n@@ENDCODE@@\nHow many cities from the list will print?","opts":["A. 2","B. 3","C. 4","D. 5"],"ans":2,"ex":"The list will print four cities, as the break command will end the loop AFTER the city Ketchikan prints. Prints: Anchorage, Juneau, Fairbanks, Ketchikan → then break. Answer: C (4)."},
+{"id":90,"src":"FEU","topic":"Operators / Augmented Assignment","type":"tf-grid","q":"Analyze the following code:\n@@CODE@@\na = 5\nb = 2\nc = 3\na **= b\nb *= c\na //= b\n@@ENDCODE@@\nFor each statement regarding the values of these variables, indicate Yes if the statement is true and No if the statement is false.","rows":[{"label":"c == 3","ans":true},{"label":"b == 6","ans":true},{"label":"a == 1","ans":false}],"ex":"c=3 (never changed → Yes). a **= b → 5**2=25. b *= c → 2*3=6 (Yes). a //= b → 25//6=4 (No, not 1). Answer: Yes, Yes, No."},
+{"id":91,"src":"FEU","topic":"Boolean / Comparison","type":"tf-grid","q":"Evaluate the following code:\n@@CODE@@\na = 10\nb = 7\nc = 5\n@@ENDCODE@@\nUsing these variables, determine if each calculation is true. Indicate a Yes if it is true and a No if it is not.","rows":[{"label":"a > b and b > c","ans":true},{"label":"a >= c and not (b + c > a)","ans":false},{"label":"a + b * c == 85 or a - b * c == 15","ans":false}],"ex":"a>b(10>7=T) and b>c(7>5=T) → Yes. not(b+c>a)=not(12>10)=not True=False → a>=c and False=False → No. a+b*c=10+35=45≠85, a-b*c=10-35=-25≠15 → False → No. Answer: Yes, No, No."}
+,
+{"id":92,"src":"FEU","topic":"Conditionals / Drag","type":"drag-order","q":"Drag the lines of code into the correct order to accomplish the following:\n\nThe messages \"Great month\" and \"Keep it going\" are printed for month sales of over 10000.\n\nNot all lines of code will be used.","pool":[{"id":"A","label":"if month_sales > 10000:"},{"id":"B","label":"    print(\"Great month\")"},{"id":"C","label":"    print(\"Keep it going\")"},{"id":"D","label":"else:"},{"id":"E","label":"elif month_sales <= 10000:"},{"id":"F","label":"if month_sales >= 10000:"}],"slots":3,"ans":["A","B","C"],"ex":"if month_sales > 10000: → print(\"Great month\") → print(\"Keep it going\"). Both prints execute when sales > 10000. else/elif not needed."},
+{"id":93,"src":"FEU","topic":"Functions / Grade","type":"mc","q":"Choose the correct lines of code to satisfy the needs of the following function:\n- Students with scores of 90 or higher get an A.\n- Students with scores from 80 to 89 get a B.\n- Students with scores from 70 to 79 get a C.\n- Everyone else gets an F.\n\nWhich code block correctly implements this?","opts":["A. def grade(score):\n    if score >= 90:\n        grade = \"A\"\n    elif score >= 80:\n        grade = \"B\"\n    elif score >= 70:\n        grade = \"C\"\n    else:\n        grade = \"F\"\n    return grade","B. def grade(score):\n    if score >= 90:\n        grade = \"A\"\n    if score >= 80:\n        grade = \"B\"\n    if score >= 70:\n        grade = \"C\"\n    else:\n        grade = \"F\"\n    return grade","C. def grade(score):\n    if score >= 90:\n        grade = \"A\"\n    elif >=80:\n        grade = \"B\"\n    elif >=70:\n        grade = \"C\"\n    else:\n        grade = \"F\"\n    return grade","D. def grade(score):\n    if score >= 90:\n        grade = \"A\"\n    elif score >= 80:\n        grade = \"B\"\n    elif score >= 70:\n        grade = \"C\"\n    return grade"],"ans":0,"ex":"A is correct: if/elif/elif/else chain is mutually exclusive. B uses all if — overwrites grades (wrong). C has syntax error: elif >=80 missing variable. D is missing the else for F. Answer: A."},
+{"id":94,"src":"FEU","topic":"Operators / Boolean Precedence","type":"drag-order","q":"Analyze the following code:\n@@CODE@@\nx = 7\ny = 4\nprint(x > y and x - y >= 2 or x + y == 11 and not x * y > 25)\n@@ENDCODE@@\nUsing drag and drop, arrange the sequence of execution order for the print statement (first to last).","pool":[{"id":"A","label":"not x * y > 25"},{"id":"B","label":"x > y and x - y >= 2"},{"id":"C","label":"x + y == 11 and not x * y > 25"},{"id":"D","label":"x > y and x - y >= 2 or x + y == 11 and not x * y > 25"}],"slots":4,"ans":["A","B","C","D"],"ex":"Execution order: 1) not x*y>25 (not evaluated first). 2) x>y and x-y>=2 (left and group). 3) x+y==11 and not x*y>25 (right and group). 4) Full or expression (or is last). Answer: not, left-and, right-and, or."}
+];
+
+
+// ═══ TOPIC GROUPS PER REVIEWER ═══
+const TOPIC_GROUPS = {
+  PYTHON: {
+    "Variables & Data Types":      [1,25,32],
+    "Operators & Arithmetic":      [4,22],
+    "Strings & Output":            [5,26],
+    "Input & Output":              [3,37],
+    "Conditionals":                [2,9,12],
+    "Loops":                       [8,23,28,34,35,38],
+    "Functions":                   [6,7,16,18,36,40],
+    "Lists & Collections":         [24],
+    "File Handling":               [10,14,29],
+    "Error Handling":              [19,31],
+    "Debugging":                   [11,27,39],
+    "Math & Random Modules":       [13,20],
+    "Datetime":                    [17,30],
+    "Comments & Documentation":    [15,21],
+    "Testing":                     [33]
+  },
+  REV: {
+    "Input & Data Types":          [41,49,52],
+    "Strings & Type Conversion":   [42],
+    "Arithmetic":                  [43],
+    "Lists & Slicing":             [44],
+    "Math Module":                 [45],
+    "Modules & Import":            [46],
+    "Random Module":               [47],
+    "File Handling":               [48,51],
+    "Debugging & Indentation":     [50]
+  },
+  FEU: {
+    "Data Types & Variables":      [53,54,56],
+    "Strings & Slicing":           [55],
+    "Operators":                   [59,60,63,64,90,94],
+    "Boolean & Comparison":        [62,91],
+    "Conditionals":                [61,92,93],
+    "Loops":                       [65,66,67,76,89],
+    "Functions":                   [68,69,70],
+    "Lists & Sorting":             [57,58],
+    "Output & F-strings":          [72,77],
+    "Comments & Syntax":           [71],
+    "File Handling":               [73,75,78],
+    "Error Handling":              [82,83],
+    "Math & Modules":              [84,86,87],
+    "Random Module":               [85],
+    "Modules & sys.argv":          [79],
+    "Datetime":                    [88],
+    "Testing & Debugging":         [74,80,81]
+  }
+};
+
+// ═══ TOPIC SYSTEM ═══════════════════════════════════════════════════════════
+
+const REVIEWER_META = {
+  PYTHON: {icon:'📄', title:'PYTHON.pdf',        subtitle:'40 questions — MTA 98-381 exam bank'},
+  REV:    {icon:'📋', title:'Python Reviewer',   subtitle:'12 questions — Python Reviewer PDF'},
+  FEU:    {icon:'🏫', title:'FEU Tech Reviewer', subtitle:'42 questions — FEU Tech ITS slides'},
+  ALL:    {icon:'🔥', title:'All Sources',        subtitle:'94 questions — all reviewers combined'}
+};
+
+let currentSrc = 'PYTHON';
+let selectedTopics = new Set();
+
+// ── Go to topic selector ────────────────────────────────────────────────────
+function goTopics(src){
+  currentSrc = src;
+  S.src = src;
+  S.mode = 'all'; // reset mode so weak filter never blocks topic-based start
+  const meta = REVIEWER_META[src];
+  $('topic-icon').textContent = meta.icon;
+  $('topic-title').textContent = meta.title;
+  $('topic-subtitle').textContent = meta.subtitle;
+
+  // Select all topics by default
+  const groups = src==='ALL'
+    ? Object.assign({}, TOPIC_GROUPS.PYTHON, TOPIC_GROUPS.REV, TOPIC_GROUPS.FEU)
+    : (TOPIC_GROUPS[src] || {});
+  selectedTopics = new Set(Object.keys(groups));
+
+  buildTopicGrid(src);
+  showView('topics');
+}
+
+// ── Build topic grid ────────────────────────────────────────────────────────
+function buildTopicGrid(src){
+  const grid = $('topic-grid');
+  if(!grid) return;
+  const groups = src==='ALL'
+    ? Object.assign({}, TOPIC_GROUPS.PYTHON, TOPIC_GROUPS.REV, TOPIC_GROUPS.FEU)
+    : (TOPIC_GROUPS[src] || {});
+
+  const d = load();
+  const topicStats = d.topicStats || {};
+
+  grid.innerHTML = '';
+  Object.entries(groups).forEach(([topic, ids])=>{
+    // Get stats for this topic across the relevant src
+    const key = src+'::'+topic;
+    const stats = topicStats[key] || {correct:0, total:0};
+    const answered = stats.total;
+    const pct = answered>0 ? Math.round(stats.correct/stats.total*100) : -1;
+
+    const isSelected = selectedTopics.has(topic);
+    const card = document.createElement('div');
+    card.className = 'topic-card' + (isSelected?' selected':'');
+    card.dataset.topic = topic;
+    card.onclick = () => toggleTopic(topic, card);
+
+    // Color logic
+    let barClass='bar-empty', badgeClass='badge-none', badgeText='Not started', pctColor='var(--muted)';
+    if(pct>=0){
+      if(pct>=80){barClass='bar-green';badgeClass='badge-green';badgeText='Strong';pctColor='var(--green)';}
+      else if(pct>=50){barClass='bar-yellow';badgeClass='badge-yellow';badgeText='Fair';pctColor='var(--yellow)';}
+      else{barClass='bar-red';badgeClass='badge-red';badgeText='Weak';pctColor='var(--red)';}
+    }
+
+    const pctDisplay = pct>=0 ? pct+'%' : '—';
+    const fillWidth = pct>=0 ? pct+'%' : '0%';
+
+    card.innerHTML = `
+      <div class="topic-checkbox">${isSelected?'✓':''}</div>
+      <div class="topic-info">
+        <div class="topic-name">${esc(topic)}</div>
+        <div class="topic-progress-wrap">
+          <div class="topic-bar-bg"><div class="topic-bar-fill ${barClass}" style="width:${fillWidth}"></div></div>
+          <div class="topic-pct" style="color:${pctColor}">${pctDisplay}</div>
+        </div>
+        <div class="topic-count">${ids.length} question${ids.length>1?'s':''} · ${answered>0?stats.correct+'/'+stats.total+' correct':'No attempts yet'}</div>
+      </div>
+      <div class="topic-badge ${badgeClass}">${badgeText}</div>
+    `;
+    grid.appendChild(card);
+  });
+  updateTopicCount();
+}
+
+// ── Toggle topic selection ──────────────────────────────────────────────────
+function toggleTopic(topic, card){
+  if(selectedTopics.has(topic)){
+    selectedTopics.delete(topic);
+    card.classList.remove('selected');
+    card.querySelector('.topic-checkbox').textContent='';
+  } else {
+    selectedTopics.add(topic);
+    card.classList.add('selected');
+    card.querySelector('.topic-checkbox').textContent='✓';
+  }
+  updateTopicCount();
+}
+
+function topicSelectAll(){
+  const src = currentSrc;
+  const groups = src==='ALL'
+    ? Object.assign({}, TOPIC_GROUPS.PYTHON, TOPIC_GROUPS.REV, TOPIC_GROUPS.FEU)
+    : (TOPIC_GROUPS[src] || {});
+  selectedTopics = new Set(Object.keys(groups));
+  buildTopicGrid(src);
+}
+function topicSelectNone(){
+  selectedTopics = new Set();
+  buildTopicGrid(currentSrc);
+}
+function topicSelectWeak(){
+  const src = currentSrc;
+  const groups = src==='ALL'
+    ? Object.assign({}, TOPIC_GROUPS.PYTHON, TOPIC_GROUPS.REV, TOPIC_GROUPS.FEU)
+    : (TOPIC_GROUPS[src] || {});
+  const d = load();
+  const topicStats = d.topicStats || {};
+  selectedTopics = new Set();
+  Object.keys(groups).forEach(topic=>{
+    const key = src+'::'+topic;
+    const stats = topicStats[key] || {correct:0, total:0};
+    const pct = stats.total>0 ? stats.correct/stats.total*100 : -1;
+    // Select if weak (<50%) or not yet attempted
+    if(pct < 50) selectedTopics.add(topic);
+  });
+  if(selectedTopics.size===0){
+    toast('No weak topics found! Keep practicing.');
+    topicSelectAll();
+  } else {
+    toast('Selected '+selectedTopics.size+' weak topic(s)');
+    buildTopicGrid(src);
+  }
+}
+
+function updateTopicCount(){
+  const el = $('topic-sel-count');
+  if(el) el.textContent = selectedTopics.size + ' topic(s) selected';
+}
+
+// ── Start from topic selector ───────────────────────────────────────────────
+function startFromTopics(){
+  if(selectedTopics.size===0){toast('Please select at least one topic.');return;}
+  S.topics = [...selectedTopics];
+  S.mode = 'all'; // always reset mode when starting from topic selector
+  startQuiz();
+}
+
+// ── Record per-topic stats after each answer ────────────────────────────────
+function recordTopicStat(q, correct){
+  const d = load();
+  if(!d.topicStats) d.topicStats = {};
+  // Find which src this question belongs to
+  const src = q.src;
+  // Find which topic group it belongs to in ALL sources
+  let topicKey = null;
+  const allSrcs = ['PYTHON','REV','FEU'];
+  for(const s of allSrcs){
+    const groups = TOPIC_GROUPS[s] || {};
+    for(const [topic, ids] of Object.entries(groups)){
+      if(ids.includes(q.id)){
+        // Record for the src-specific key
+        const key = s+'::'+topic;
+        if(!d.topicStats[key]) d.topicStats[key]={correct:0,total:0};
+        d.topicStats[key].total++;
+        if(correct) d.topicStats[key].correct++;
+        // Also record for ALL:: key
+        const allKey = 'ALL::'+topic;
+        if(!d.topicStats[allKey]) d.topicStats[allKey]={correct:0,total:0};
+        d.topicStats[allKey].total++;
+        if(correct) d.topicStats[allKey].correct++;
+        break;
+      }
+    }
+  }
+  save(d);
+}
+
+// ── Update reviewer score pills on home ────────────────────────────────────
+function updateReviewerStats(){
+  const d = load();
+  const topicStats = d.topicStats || {};
+  ['PYTHON','REV','FEU','ALL'].forEach(src=>{
+    const groups = src==='ALL'
+      ? Object.assign({}, TOPIC_GROUPS.PYTHON, TOPIC_GROUPS.REV, TOPIC_GROUPS.FEU)
+      : (TOPIC_GROUPS[src] || {});
+    let totalCorrect=0, totalAnswered=0;
+    Object.entries(groups).forEach(([topic, ids])=>{
+      const key = src+'::'+topic;
+      const stats = topicStats[key]||{correct:0,total:0};
+      totalCorrect += stats.correct;
+      totalAnswered += stats.total;
+    });
+    const el = $('rev-score-'+src);
+    if(!el) return;
+    if(totalAnswered===0){
+      el.className='rev-stat-pill rev-stat-none';
+      el.textContent='Not started';
+    } else {
+      const pct = Math.round(totalCorrect/totalAnswered*100);
+      if(pct>=80){el.className='rev-stat-pill rev-stat-green';el.textContent=pct+'% — Strong';}
+      else if(pct>=50){el.className='rev-stat-pill rev-stat-yellow';el.textContent=pct+'% — Fair';}
+      else{el.className='rev-stat-pill rev-stat-red';el.textContent=pct+'% — Needs Work';}
+    }
+  });
+}
+
+// ═══ STATE ═══
+const S={n:10,shuf:true,mode:'all',exam:false,src:'PYTHON',topics:null};
+let session={pool:[],idx:0,score:0,wrong:[],log:[],startTime:0};
+let timerInt=null;
+const STORE='pyrev6';
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{};}catch(e){return{};}}
+function save(d){try{localStorage.setItem(STORE,JSON.stringify(d));}catch(e){}}
+
+function initHome(){
+  const d=load();
+  const hist=d.hist||[];
+  const weak=d.weak||[];
+  $('s-sess').textContent=hist.length;
+  $('s-weak').textContent=weak.length;
+  $('s-total').textContent=Q.length;
+  $('h-q').textContent=Q.length+' questions';
+  if(hist.length){
+    const best=Math.max(...hist.map(h=>h.pct));
+    $('s-best').textContent=Math.round(best)+'%';
+    $('h-best').textContent='Best: '+Math.round(best)+'%';
+  }
+  renderHist('hist',hist);
+  updateReviewerStats();
+}
+
+function renderHist(id,hist){
+  const el=$(id);if(!el)return;
+  const last=hist.slice(-20);
+  if(!last.length){el.innerHTML='<span style="font-size:10px;color:var(--muted2)">No history yet</span>';return;}
+  const max=Math.max(...last.map(h=>h.pct));
+  el.innerHTML=last.map(h=>{
+    const pct=h.pct,ht=max>0?Math.max(3,(pct/max)*24):3;
+    const col=pct>=80?'var(--green)':pct>=60?'var(--yellow)':'var(--red)';
+    return`<div class="hcol" style="height:${ht}px;background:${col}" data-t="${Math.round(pct)}% (${h.ok}/${h.total})"></div>`;
+  }).join('');
+}
+
+function goSetup(mode){
+  S.mode=mode||'all';
+  const titles={all:'Full Practice Test',weak:'Weak Questions',python:'PYTHON.pdf Only',rev:'Python Reviewer (Old)',feu:'FEU Tech Reviewer'};
+  $('setup-title').textContent=titles[S.mode]||'Configure Test';
+  showView('setup');
+}
+
+function startQuiz(){
+  const d=load();
+  let pool;
+
+  // Build base pool from src
+  const src = S.src || 'PYTHON';
+  if(src==='PYTHON') pool=Q.filter(q=>q.src==='PYTHON');
+  else if(src==='REV') pool=Q.filter(q=>q.src==='REV');
+  else if(src==='FEU') pool=Q.filter(q=>q.src==='FEU');
+  else pool=[...Q]; // ALL
+
+  // Filter by selected topics if set
+  if(S.topics && S.topics.length>0){
+    const topicIds=new Set();
+    S.topics.forEach(topic=>{
+      ['PYTHON','REV','FEU'].forEach(s=>{
+        const groups=TOPIC_GROUPS[s]||{};
+        if(groups[topic]) groups[topic].forEach(id=>topicIds.add(id));
+      });
+    });
+    pool=pool.filter(q=>topicIds.has(q.id));
+    if(!pool.length){toast('No questions match selected topics.');return;}
+  }
+
+  // Weak mode override - only applies when coming from retryWrong, not topic selector
+  if(S.mode==='weak' && !S.topics){
+    const weak=d.weak||[];
+    pool=pool.filter(q=>weak.includes(q.id));
+    if(!pool.length){toast('No weak questions yet! Complete a session first.');return;}
+  }
+
+  if(S.shuf) pool=shuf([...pool]);
+  pool=pool.slice(0,S.n===999?pool.length:S.n);
+  session={pool,idx:0,score:0,wrong:[],log:[],startTime:Date.now()};
+  flagged=new Set();
+  clearInterval(timerInt);
+  timerInt=setInterval(updateTimer,1000);
+  showView('quiz');
+  renderQ();
+  buildNavGrid();
+}
+
+function updateTimer(){
+  const s=Math.floor((Date.now()-session.startTime)/1000);
+  if(S.exam){
+    const remaining=Math.max(0,2700-s); // 45 min = 2700s
+    $('q-timer').textContent=fmt(remaining);
+    const box=$('timer-box');
+    if(box){
+      if(remaining<=300) box.style.background='#fdf0ee',box.style.borderColor='#e8a49c',box.style.color='#c0392b'; // red under 5min
+      else if(remaining<=600) box.style.background='#fef9e7',box.style.borderColor='#f0c040',box.style.color='#7d5a00'; // yellow under 10min
+      else box.style.background='',box.style.borderColor='',box.style.color='';
+    }
+    if(remaining===0) endQuiz();
+  } else {
+    $('q-timer').textContent=fmt(s);
+  }
+}
+
+function renderQ(){
+  const q=session.pool[session.idx];
+  const total=session.pool.length;
+  $('q-num').textContent=`Question ${session.idx+1} of ${total}`;
+  $('q-num-badge').textContent=`Q${session.idx+1}`;
+  $('q-score').textContent=session.score;
+  const answered=session.log.length;
+  const pctLive=answered>0?Math.round(session.score/answered*100):0;
+  if($('q-pct-live')) $('q-pct-live').textContent=answered>0?pctLive+'% ('+answered+' answered)':'Not started';
+  $('q-prog').style.width=(session.idx/total*100)+'%';
+  $('q-prog-label').textContent=Math.round(session.idx/total*100)+'% complete';
+  $('q-topic').textContent=q.topic;
+  const srcMap={PYTHON:{label:'PYTHON.pdf',color:'var(--yellow)'},REV:{label:'Python Reviewer',color:'var(--accent2)'},FEU:{label:'FEU Tech Reviewer',color:'var(--green)'}};
+  const src=srcMap[q.src]||{label:q.src,color:'var(--accent)'};
+  $('q-src').textContent=src.label;
+  if($('q-src-label')) $('q-src-label').textContent=src.label;
+  $('q-src-dot').style.background=src.color;
+  $('q-fb').className='fb';
+  $('q-fb').innerHTML='';
+  $('btn-skip').style.display='';
+  $('btn-next').style.display='none';
+  const typeNames={mc:'Multiple Choice',checkbox:'Choose Multiple','tf-grid':'True / False','dd-grid':'Drop-Down','code-dd':'Code Drop-Down','token-drag':'Drag & Drop','drag-order':'Arrange in Order','match':'Match'};
+  const typeClasses={mc:'ql-mc',checkbox:'ql-cb','tf-grid':'ql-tf','dd-grid':'ql-dd','code-dd':'ql-dd','token-drag':'ql-drag','drag-order':'ql-drag','match':'ql-drag'};
+  const tb=$('q-type');
+  tb.textContent=typeNames[q.type]||q.type;
+  tb.className='qtype-lbl '+(typeClasses[q.type]||'');
+  $('q-text').innerHTML=renderText(q.q);
+  const body=$('q-body');
+  body.innerHTML='';
+  body.appendChild(buildBody(q));
+  const hints={checkbox:`Select ${q.ans?q.ans.length:'?'} correct answers, then Submit`,'tf-grid':'Select Yes/True or No/False for each statement, then Submit','dd-grid':'Select an answer from each drop-down, then Submit','code-dd':'Select an answer from each inline drop-down, then Submit','token-drag':'Drag tokens into the slots, then Submit','drag-order':'Drag items into the correct order, then Submit',mc:'Click your answer'};
+  $('q-hint').textContent=hints[q.type]||'';
+  // Update flag button state
+  const fb2=$('btn-flag');
+  if(fb2){
+    const isFlagged=flagged&&flagged.has(q.id);
+    fb2.textContent=isFlagged?'✓ Flagged':'🚩 Flag Question';
+    fb2.style.background=isFlagged?'#fef9e7':'';
+  }
+}
+
+function buildBody(q){
+  const wrap=document.createElement('div');
+  if(q.type==='mc') wrap.appendChild(buildMC(q));
+  else if(q.type==='checkbox') wrap.appendChild(buildCheckbox(q));
+  else if(q.type==='tf-grid') wrap.appendChild(buildTFGrid(q));
+  else if(q.type==='dd-grid') wrap.appendChild(buildDDGrid(q));
+  else if(q.type==='code-dd') wrap.appendChild(buildCodeDD(q));
+  else if(q.type==='token-drag') wrap.appendChild(buildTokenDrag(q));
+  else if(q.type==='drag-order') wrap.appendChild(buildDragOrder(q));
+  return wrap;
+}
+
+function buildMC(q){
+  const d=document.createElement('div');
+  d.className='mc-list';
+  q.opts.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    b.className='mc-opt';
+    b.innerHTML=`<span class="mc-key">${'ABCDEFGH'[i]}</span><span class="mc-text">${esc(opt).replace(/\\n/g,'<br>')}</span>`;
+    b.onclick=()=>submitMC(q,i,d);
+    d.appendChild(b);
+  });
+  return d;
+}
+function submitMC(q,chosen,container){
+  const btns=container.querySelectorAll('.mc-opt');
+  btns.forEach(b=>b.disabled=true);
+  const correct=chosen===q.ans;
+  btns[chosen].classList.add(correct?'ok':'err');
+  if(!correct){btns[q.ans].classList.add('show-ans');const key=btns[q.ans].querySelector('.mc-key');if(key){key.style.background='var(--green)';key.style.borderColor='var(--green)';key.style.color='#000';key.textContent='✓';}}
+  const correctOptText=q.opts[q.ans];
+  showFB(correct?'ok':'err',correct,q.ex,q,correct?null:[correctOptText]);
+  if(correct) session.score++;
+  else session.wrong.push(q.id);
+  session.log.push({id:q.id,correct,chosen:[chosen]});
+  recordTopicStat(q,correct);
+  showNext();
+}
+
+function buildCheckbox(q){
+  const d=document.createElement('div');
+  const list=document.createElement('div');
+  list.className='cb-list';
+  q.opts.forEach((opt,i)=>{
+    const row=document.createElement('label');
+    row.className='cb-opt';
+    row.innerHTML=`<input type="checkbox" data-i="${i}"><span>${esc(opt).replace(/\\n/g,'<br>')}</span>`;
+    row.querySelector('input').addEventListener('change',e=>{row.classList.toggle('sel',e.target.checked);});
+    list.appendChild(row);
+  });
+  d.appendChild(list);
+  const btnRow=document.createElement('div');
+  btnRow.className='btn-row';
+  const sub=document.createElement('button');
+  sub.className='btn-sub';
+  sub.textContent=`Submit (choose ${q.ans.length})`;
+  sub.onclick=()=>submitCheckbox(q,list,d);
+  btnRow.appendChild(sub);
+  d.appendChild(btnRow);
+  return d;
+}
+function submitCheckbox(q,list,container){
+  const checked=[...list.querySelectorAll('input:checked')].map(el=>+el.dataset.i);
+  const correct=q.ans.every(a=>checked.includes(a))&&checked.every(c=>q.ans.includes(c));
+  const partial=q.ans.some(a=>checked.includes(a))&&!correct;
+  list.querySelectorAll('.cb-opt').forEach((row,i)=>{
+    const ch=checked.includes(i),isAns=q.ans.includes(i);
+    if(ch&&isAns) row.classList.add('ok');
+    else if(ch&&!isAns) row.classList.add('err');
+    else if(!ch&&isAns) row.classList.add('missed');
+    row.querySelector('input').disabled=true;
+    row.style.pointerEvents='none';
+  });
+  container.querySelector('button').disabled=true;
+  const status=correct?'ok':partial?'partial':'err';
+  const correctOpts=q.ans.map(i=>q.opts[i]);
+  showFB(status,correct,q.ex,q,correct?null:correctOpts);
+  if(correct) session.score++;
+  else if(partial) session.score+=0.5;
+  if(!correct) session.wrong.push(q.id);
+  session.log.push({id:q.id,correct,partial,chosen:checked});
+  recordTopicStat(q,correct);
+  showNext();
+}
+
+function buildTFGrid(q){
+  const wrap=document.createElement('div');
+  const name='tf_'+q.id;
+  const cols=q.rows[0]&&typeof q.rows[0].ans==='boolean'?['True','False']:['Yes','No'];
+  let html=`<table class="tf-table"><thead><tr><th>Statement</th><th>${cols[0]}</th><th>${cols[1]}</th></tr></thead><tbody>`;
+  q.rows.forEach((row,i)=>{
+    html+=`<tr id="tf-row-${q.id}-${i}">
+      <td>${esc(row.label).replace(/\\n/g,'<br>')}</td>
+      <td><input type="radio" class="tfr" name="${name}_${i}" data-row="${i}" data-val="true"></td>
+      <td><input type="radio" class="tfr" name="${name}_${i}" data-row="${i}" data-val="false"></td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+  const btnRow=document.createElement('div');
+  btnRow.className='btn-row';
+  const sub=document.createElement('button');
+  sub.className='btn-sub';
+  sub.textContent='Submit';
+  sub.onclick=()=>submitTFGrid(q,wrap,sub);
+  btnRow.appendChild(sub);
+  wrap.appendChild(btnRow);
+  return wrap;
+}
+function submitTFGrid(q,wrap,btn){
+  let correct=0;
+  const correctLabels=[];
+  q.rows.forEach((row,i)=>{
+    const radios=wrap.querySelectorAll(`input[name="tf_${q.id}_${i}"]`);
+    let chosen=null;
+    radios.forEach(r=>{if(r.checked) chosen=r.dataset.val==='true';r.disabled=true;});
+    const isCorrect=chosen===row.ans;
+    if(isCorrect) correct++;
+    else correctLabels.push(`Row ${i+1}: "${row.label.substring(0,60)}" → ${row.ans?'Yes / True':'No / False'}`);
+    const tr=$(`tf-row-${q.id}-${i}`);
+    if(tr) tr.classList.add(isCorrect?'ok':'err');
+  });
+  btn.disabled=true;
+  const allCorrect=correct===q.rows.length;
+  const partial=correct>0&&!allCorrect;
+  showFB(allCorrect?'ok':partial?'partial':'err',allCorrect,q.ex,q,allCorrect?null:correctLabels);
+  if(allCorrect) session.score++;
+  else if(partial) session.score+=correct/q.rows.length;
+  if(!allCorrect) session.wrong.push(q.id);
+  session.log.push({id:q.id,correct:allCorrect,partial,chosen:[]});
+  recordTopicStat(q,allCorrect);
+  showNext();
+}
+
+function buildDDGrid(q){
+  const wrap=document.createElement('div');
+  const grid=document.createElement('div');
+  grid.className='dd-grid';
+  q.rows.forEach((row,i)=>{
+    const rowEl=document.createElement('div');
+    rowEl.className='dd-row';
+    const lbl=document.createElement('div');
+    lbl.className='dd-row-lbl';
+    lbl.textContent=row.label;
+    const sel=document.createElement('select');
+    sel.className='dd-sel';
+    sel.dataset.row=i;
+    sel.innerHTML='<option value="">— Select —</option>'+row.opts.map((o,j)=>`<option value="${j}">${esc(o)}</option>`).join('');
+    rowEl.appendChild(lbl);
+    rowEl.appendChild(sel);
+    grid.appendChild(rowEl);
+  });
+  wrap.appendChild(grid);
+  const btnRow=document.createElement('div');
+  btnRow.className='btn-row';
+  const sub=document.createElement('button');
+  sub.className='btn-sub';
+  sub.textContent='Submit';
+  sub.onclick=()=>submitDDGrid(q,grid,sub);
+  const rst=document.createElement('button');
+  rst.className='btn-rst';
+  rst.textContent='Reset';
+  rst.onclick=()=>{grid.querySelectorAll('select').forEach(s=>s.value='');};
+  btnRow.appendChild(sub);btnRow.appendChild(rst);
+  wrap.appendChild(btnRow);
+  return wrap;
+}
+function submitDDGrid(q,grid,btn){
+  const sels=grid.querySelectorAll('select');
+  let correct=0;
+  const wrongLabels=[];
+  sels.forEach((sel,i)=>{
+    const chosen=parseInt(sel.value);
+    const isCorrect=chosen===q.rows[i].ans;
+    if(isCorrect) correct++;
+    else wrongLabels.push(`"${q.rows[i].label.substring(0,30)}..." → ${q.rows[i].opts[q.rows[i].ans]}`);
+    sel.classList.add(isCorrect?'ok':'err');
+    sel.disabled=true;
+  });
+  btn.disabled=true;
+  const allCorrect=correct===q.rows.length;
+  const partial=correct>0&&!allCorrect;
+  showFB(allCorrect?'ok':partial?'partial':'err',allCorrect,q.ex,q,allCorrect?null:wrongLabels);
+  if(allCorrect) session.score++;
+  else if(partial) session.score+=correct/q.rows.length;
+  if(!allCorrect) session.wrong.push(q.id);
+  session.log.push({id:q.id,correct:allCorrect,partial,chosen:[]});
+  recordTopicStat(q,allCorrect);
+  showNext();
+}
+
+function buildCodeDD(q){
+  const wrap=document.createElement('div');
+  wrap.className='code-wrap';
+  const hdr=document.createElement('div');
+  hdr.className='code-hdr';
+  hdr.innerHTML='<div class="code-dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div><span class="code-lang">python</span>';
+  wrap.appendChild(hdr);
+  const body=document.createElement('div');
+  body.className='code-body';
+  body.style.whiteSpace='pre-wrap';
+  q.code.forEach(line=>{
+    if(line.dd){
+      const lineEl=document.createElement('span');
+      if(line.t) lineEl.appendChild(document.createTextNode(line.t));
+      const sel=document.createElement('select');
+      sel.id='cdd_'+q.id+'_'+line.dd;
+      sel.className='idd';
+      sel.dataset.ans=line.ans;
+      sel.innerHTML='<option value="">?</option>'+line.opts.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('');
+      lineEl.appendChild(sel);
+      lineEl.appendChild(document.createTextNode('\n'));
+      body.appendChild(lineEl);
+    } else {
+      body.appendChild(document.createTextNode(line.t+'\n'));
+    }
+  });
+  wrap.appendChild(body);
+  const outer=document.createElement('div');
+  outer.appendChild(wrap);
+  const btnRow=document.createElement('div');
+  btnRow.className='btn-row';
+  btnRow.style.marginTop='10px';
+  const sub=document.createElement('button');
+  sub.className='btn-sub';
+  sub.textContent='Submit';
+  sub.onclick=()=>submitCodeDD(q,outer,sub);
+  const rst=document.createElement('button');
+  rst.className='btn-rst';
+  rst.textContent='Reset';
+  rst.onclick=()=>outer.querySelectorAll('select').forEach(s=>{s.value='';s.className='idd';});
+  btnRow.appendChild(sub);btnRow.appendChild(rst);
+  outer.appendChild(btnRow);
+  return outer;
+}
+function submitCodeDD(q,container,btn){
+  const dds=q.code.filter(l=>l.dd);
+  let correct=0;
+  const correctAns=[];
+  let slotNum=0;
+  dds.forEach(line=>{
+    slotNum++;
+    const sel=container.querySelector('#cdd_'+q.id+'_'+line.dd);
+    if(!sel)return;
+    const chosen=parseInt(sel.value);
+    const isCorrect=chosen===line.ans;
+    if(isCorrect) correct++;
+    else correctAns.push('Dropdown '+slotNum+': '+line.opts[line.ans]);
+    sel.classList.add(isCorrect?'ok':'err');
+    sel.disabled=true;
+  });
+  btn.disabled=true;
+  const allCorrect=correct===dds.length;
+  const partial=correct>0&&!allCorrect;
+  showFB(allCorrect?'ok':partial?'partial':'err',allCorrect,q.ex,q,allCorrect?null:correctAns);
+  if(allCorrect) session.score++;
+  else if(partial) session.score+=correct/dds.length;
+  if(!allCorrect) session.wrong.push(q.id);
+  session.log.push({id:q.id,correct:allCorrect,partial,chosen:[]});
+  recordTopicStat(q,allCorrect);
+  showNext();
+}
+
+function buildTokenDrag(q){
+  const wrap=document.createElement('div');
+  wrap.className='tok-wrap';
+  const poolDiv=document.createElement('div');
+  const poolLbl=document.createElement('div');
+  poolLbl.className='tok-lbl';
+  poolLbl.textContent='Code Segments';
+  poolDiv.appendChild(poolLbl);
+  const pool=document.createElement('div');
+  pool.className='tok-pool';
+  pool.id='tokpool_'+q.id;
+  shuf([...q.pool]).forEach(text=>{pool.appendChild(makeTok(text,q.id,pool));});
+  poolDiv.appendChild(pool);
+  wrap.appendChild(poolDiv);
+  const slotsDiv=document.createElement('div');
+  const slotsLbl=document.createElement('div');
+  slotsLbl.className='tok-lbl';
+  slotsLbl.textContent='Answer Area';
+  slotsDiv.appendChild(slotsLbl);
+  const eq=document.createElement('div');
+  eq.className='eq-row';
+  const pre=document.createElement('span');
+  pre.className='eq-pre';
+  pre.textContent=q.prefix;
+  eq.appendChild(pre);
+  for(let i=0;i<q.slots;i++){
+    const slot=document.createElement('div');
+    slot.className='tok-slot';
+    slot.id='tokslot_'+q.id+'_'+i;
+    slot.dataset.idx=i;
+    slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('over');});
+    slot.addEventListener('dragleave',()=>slot.classList.remove('over'));
+    slot.addEventListener('drop',e=>{
+      e.preventDefault();slot.classList.remove('over');
+      const tok=document.getElementById(e.dataTransfer.getData('tokId'));
+      if(!tok)return;
+      if(slot.children.length>0) document.getElementById('tokpool_'+q.id).appendChild(slot.firstChild);
+      slot.appendChild(tok);
+    });
+    eq.appendChild(slot);
+  }
+  slotsDiv.appendChild(eq);
+  wrap.appendChild(slotsDiv);
+  const btnRow=document.createElement('div');
+  btnRow.className='btn-row';
+  const sub=document.createElement('button');
+  sub.className='btn-sub';
+  sub.textContent='Submit';
+  sub.onclick=()=>submitTokenDrag(q,eq,pool,sub);
+  const rst=document.createElement('button');
+  rst.className='btn-rst';
+  rst.textContent='Reset';
+  rst.onclick=()=>{for(let i=0;i<q.slots;i++){const sl=document.getElementById('tokslot_'+q.id+'_'+i);while(sl.firstChild)pool.appendChild(sl.firstChild);}};
+  btnRow.appendChild(sub);btnRow.appendChild(rst);
+  wrap.appendChild(btnRow);
+  return wrap;
+}
+function makeTok(text,qid,pool){
+  const tok=document.createElement('div');
+  tok.className='tok';
+  tok.textContent=text;
+  const tid='tok_'+qid+'_'+Math.random().toString(36).slice(2);
+  tok.id=tid;tok.draggable=true;
+  tok.addEventListener('dragstart',e=>{e.dataTransfer.setData('tokId',tid);tok.classList.add('dragging');});
+  tok.addEventListener('dragend',()=>tok.classList.remove('dragging'));
+  tok.addEventListener('touchstart',e=>{tok._ts=e.touches[0];});
+  tok.addEventListener('touchend',e=>{
+    const t=e.changedTouches[0];
+    const el=document.elementFromPoint(t.clientX,t.clientY);
+    const slot=el?el.closest('.tok-slot'):null;
+    if(slot&&tok){if(slot.children.length>0)pool.appendChild(slot.firstChild);slot.appendChild(tok);}
+  });
+  return tok;
+}
+function submitTokenDrag(q,eq,pool,btn){
+  const slots=eq.querySelectorAll('.tok-slot');
+  let correct=0;
+  slots.forEach((slot,i)=>{
+    const tok=slot.firstChild;
+    const isCorrect=tok&&tok.textContent===q.ans[i];
+    if(isCorrect) correct++;
+    if(tok) tok.classList.add(isCorrect?'ok':'err');
+  });
+  btn.disabled=true;
+  const allCorrect=correct===q.slots;
+  const partial=correct>0&&!allCorrect;
+  showFB(allCorrect?'ok':partial?'partial':'err',allCorrect,q.ex,q,allCorrect?null:[q.ans.join(' ')]);
+  if(allCorrect) session.score++;
+  else if(partial) session.score+=correct/q.slots;
+  if(!allCorrect) session.wrong.push(q.id);
+  session.log.push({id:q.id,correct:allCorrect,partial,chosen:[]});
+  recordTopicStat(q,allCorrect);
+  showNext();
+}
+
+function buildDragOrder(q){
+  const outer=document.createElement('div');
+  const wrap=document.createElement('div');
+  wrap.className='drag-wrap';
+  const src=document.createElement('div');
+  src.className='drag-src';
+  const srcLbl=document.createElement('div');
+  srcLbl.className='drag-lbl';
+  srcLbl.textContent='Code Segments';
+  src.appendChild(srcLbl);
+  const pool=document.createElement('div');
+  pool.className='drag-pool';
+  pool.id='dragpool_'+q.id;
+  shuf([...q.pool]).forEach(item=>{pool.appendChild(makeDragItem(item,q.id,pool));});
+  src.appendChild(pool);
+  wrap.appendChild(src);
+  const tgt=document.createElement('div');
+  tgt.className='drag-tgt';
+  const tgtLbl=document.createElement('div');
+  tgtLbl.className='drag-lbl';
+  tgtLbl.textContent='Answer Area — correct order';
+  tgt.appendChild(tgtLbl);
+  const slots=document.createElement('div');
+  slots.className='drag-slots';
+  for(let i=0;i<q.slots;i++){
+    const slot=document.createElement('div');
+    slot.className='drag-slot';
+    slot.id='dragslot_'+q.id+'_'+i;
+    slot.dataset.idx=i;
+    const num=document.createElement('span');
+    num.className='slot-n';
+    num.textContent=(i+1)+'.';
+    slot.appendChild(num);
+    slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('over');});
+    slot.addEventListener('dragleave',()=>slot.classList.remove('over'));
+    slot.addEventListener('drop',e=>{
+      e.preventDefault();slot.classList.remove('over');
+      const item=document.getElementById(e.dataTransfer.getData('dragItemId'));
+      if(!item)return;
+      const existing=[...slot.children].filter(c=>c.classList.contains('drag-item'));
+      existing.forEach(it=>pool.appendChild(it));
+      slot.appendChild(item);slot.classList.add('filled');
+    });
+    slots.appendChild(slot);
+  }
+  tgt.appendChild(slots);
+  wrap.appendChild(tgt);
+  outer.appendChild(wrap);
+  const btnRow=document.createElement('div');
+  btnRow.className='btn-row';
+  const sub=document.createElement('button');
+  sub.className='btn-sub';
+  sub.textContent='Submit';
+  sub.onclick=()=>submitDragOrder(q,slots,pool,sub);
+  const rst=document.createElement('button');
+  rst.className='btn-rst';
+  rst.textContent='Reset';
+  rst.onclick=()=>{for(let i=0;i<q.slots;i++){const sl=document.getElementById('dragslot_'+q.id+'_'+i);[...sl.children].filter(c=>c.classList.contains('drag-item')).forEach(it=>pool.appendChild(it));sl.classList.remove('filled');}};
+  btnRow.appendChild(sub);btnRow.appendChild(rst);
+  outer.appendChild(btnRow);
+  return outer;
+}
+function makeDragItem(item,qid,pool){
+  const el=document.createElement('div');
+  el.className='drag-item';
+  el.innerHTML='<span class="dh">⠿</span><span>'+esc(item.label)+'</span>';
+  const iid='di_'+qid+'_'+item.id;
+  el.id=iid;el.draggable=true;el.dataset.itemId=item.id;
+  el.addEventListener('dragstart',e=>{e.dataTransfer.setData('dragItemId',iid);el.classList.add('dragging');});
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  el.addEventListener('touchstart',e=>{el._ts=e.touches[0];});
+  el.addEventListener('touchend',e=>{
+    const t=e.changedTouches[0];
+    const target=document.elementFromPoint(t.clientX,t.clientY);
+    const slot=target?target.closest('.drag-slot'):null;
+    if(slot){[...slot.children].filter(c=>c.classList.contains('drag-item')).forEach(it=>pool.appendChild(it));slot.appendChild(el);slot.classList.add('filled');}
+  });
+  return el;
+}
+function submitDragOrder(q,slotsContainer,pool,btn){
+  const slots=slotsContainer.querySelectorAll('.drag-slot');
+  let correct=0;
+  slots.forEach((slot,i)=>{
+    const item=slot.querySelector('.drag-item');
+    const isCorrect=item&&item.dataset.itemId===q.ans[i];
+    if(isCorrect) correct++;
+    if(item) item.classList.add(isCorrect?'ok':'err');
+  });
+  btn.disabled=true;
+  const allCorrect=correct===q.slots;
+  const partial=correct>0&&!allCorrect;
+  const correctOrder=q.ans.map((id,i)=>{const p=q.pool.find(x=>x.id===id);return p?(i+1)+'. '+p.label:id;});
+  showFB(allCorrect?'ok':partial?'partial':'err',allCorrect,q.ex,q,allCorrect?null:correctOrder);
+  if(allCorrect) session.score++;
+  else if(partial) session.score+=correct/q.slots;
+  if(!allCorrect) session.wrong.push(q.id);
+  session.log.push({id:q.id,correct:allCorrect,partial,chosen:[]});
+  recordTopicStat(q,allCorrect);
+  showNext();
+}
+
+// ═══ FEEDBACK ═══
+function showFB(status,correct,ex,q,correctAnswers){
+  const fb=$('q-fb');
+  const icons={ok:'✓ Correct!',err:'✗ Incorrect.',partial:'~ Partial credit.'};
+  fb.className='fb show '+status;
+  let html=`<strong>${icons[status]}</strong> ${esc(ex)}`;
+  // Always show full answer preview
+  html+='<div class="fb-preview">';
+  html+='<div class="fb-preview-title">✓ Correct Answer</div>';
+  html+=buildAnswerPreview(q);
+  html+='</div>';
+  fb.innerHTML=html;
+}
+
+function buildAnswerPreview(q){
+  if(q.type==='mc') return buildMCPreview(q);
+  if(q.type==='checkbox') return buildCBPreview(q);
+  if(q.type==='tf-grid') return buildTFPreview(q);
+  if(q.type==='dd-grid') return buildDDPreview(q);
+  if(q.type==='code-dd') return buildCodeDDPreview(q);
+  if(q.type==='token-drag') return buildTokenPreview(q);
+  if(q.type==='drag-order') return buildDragPreview(q);
+  return '';
+}
+
+function buildMCPreview(q){
+  let html='<div class="fb-mc-list">';
+  q.opts.forEach((opt,i)=>{
+    const isCorrect=(i===q.ans);
+    html+=`<div class="fb-mc-opt${isCorrect?' correct':''}">`;
+    html+=`<span class="fb-mc-key">${'ABCDEFGH'[i]}</span>`;
+    html+=`<span>${esc(opt).replace(/\n/g,'<br>')}</span>`;
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function buildCBPreview(q){
+  let html='<div>';
+  q.opts.forEach((opt,i)=>{
+    const isCorrect=q.ans.includes(i);
+    html+=`<div class="fb-cb-opt${isCorrect?' correct':''}">`;
+    html+=isCorrect?'<span class="fb-check-correct">✓</span>':'<span class="fb-check-empty"></span>';
+    html+=`<span>${esc(opt).replace(/\n/g,'<br>')}</span>`;
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function buildTFPreview(q){
+  let html='<table class="fb-tf-table"><thead><tr><th>Statement</th><th>Yes/True</th><th>No/False</th></tr></thead><tbody>';
+  q.rows.forEach(row=>{
+    const isTrue=row.ans===true;
+    html+=`<tr class="${isTrue?'ans-yes':'ans-no'}">`;
+    html+=`<td>${esc(row.label).replace(/\n/g,'<br>')}</td>`;
+    html+=`<td>${isTrue?'<span class="fb-check-correct">✓</span>':'<span class="fb-check-empty"></span>'}</td>`;
+    html+=`<td>${!isTrue?'<span class="fb-check-correct">✓</span>':'<span class="fb-check-empty"></span>'}</td>`;
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  return html;
+}
+
+function buildDDPreview(q){
+  let html='<div>';
+  q.rows.forEach(row=>{
+    html+='<div class="fb-dd-row">';
+    html+=`<span class="fb-dd-label">${esc(row.label)}</span>`;
+    html+=`<span class="fb-dd-ans">✓ ${esc(row.opts[row.ans])}</span>`;
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function buildCodeDDPreview(q){
+  let html='<div class="fb-code-wrap"><div class="fb-code-hdr">python — correct answers</div><div class="fb-code-body">';
+  q.code.forEach(line=>{
+    if(line.dd){
+      if(line.t) html+=esc(line.t);
+      html+=`<span class="fb-ans-correct">${esc(line.opts[line.ans])}</span>`;
+      html+='\n';
+    } else {
+      html+=esc(line.t)+'\n';
+    }
+  });
+  html+='</div></div>';
+  return html;
+}
+
+function buildTokenPreview(q){
+  let html='<div class="fb-code-wrap"><div class="fb-code-hdr">correct answer</div><div class="fb-code-body">';
+  html+=esc(q.prefix);
+  q.ans.forEach(tok=>{
+    html+=`<span class="fb-ans-correct">${esc(tok)}</span> `;
+  });
+  html+='</div></div>';
+  return html;
+}
+
+function buildDragPreview(q){
+  let html='<div>';
+  q.ans.forEach((id,i)=>{
+    const item=q.pool.find(x=>x.id===id);
+    if(!item) return;
+    html+=`<div class="fb-drag-slot">`;
+    html+=`<span class="fb-drag-num">${i+1}.</span>`;
+    html+=`<span class="fb-drag-label">${esc(item.label)}</span>`;
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
+function showNext(){
+  $('btn-skip').style.display='none';
+  $('btn-next').style.display='';
+  updateNavGrid();
+}
+function nextQ(){
+  session.idx++;
+  if(session.idx>=session.pool.length){endQuiz();return;}
+  renderQ();
+  updateNavGrid();
+}
+function skipQ(){
+  session.log.push({id:session.pool[session.idx].id,correct:false,skipped:true,chosen:[]});
+  session.wrong.push(session.pool[session.idx].id);
+  nextQ();
+}
+function quitQ(){if(confirm('Quit this session? Progress will be lost.')){clearInterval(timerInt);showView('home');initHome();}}
+
+// Flag question
+let flagged=new Set();
+function flagQ(){
+  const q=session.pool[session.idx];
+  if(!q) return;
+  const btn=$('btn-flag');
+  if(flagged.has(q.id)){
+    flagged.delete(q.id);
+    if(btn){btn.textContent='🚩 Flag Question';btn.style.background='';}
+  } else {
+    flagged.add(q.id);
+    if(btn){btn.textContent='✓ Flagged';btn.style.background='#fef9e7';}
+  }
+  updateFlagPanel();
+  updateNavGrid();
+}
+function updateFlagPanel(){
+  const panel=$('flag-panel');
+  const list=$('flag-list');
+  if(!panel||!list) return;
+  if(flagged.size===0){panel.style.display='none';return;}
+  panel.style.display='block';
+  list.innerHTML=[...flagged].map(id=>{
+    const q=session.pool.find(x=>x.id===id);
+    const qIdx=session.pool.indexOf(q);
+    return q?`<span style="cursor:pointer;color:var(--accent)" onclick="jumpTo(${qIdx})">Q${qIdx+1}: ${q.topic}</span><br>`:'';
+  }).join('');
+}
+
+function jumpTo(idx){
+  if(idx>=0&&idx<session.pool.length){
+    session.idx=idx;
+    renderQ();
+    updateNavGrid();
+  }
+}
+
+function buildNavGrid(){
+  const grid=$('qnav-grid');
+  if(!grid) return;
+  grid.innerHTML='';
+  session.pool.forEach((q,i)=>{
+    const btn=document.createElement('button');
+    btn.className='qnav-btn';
+    btn.textContent=i+1;
+    btn.title='Q'+(i+1)+': '+q.topic;
+    btn.onclick=()=>jumpTo(i);
+    btn.id='qnav-'+i;
+    grid.appendChild(btn);
+  });
+  updateNavGrid();
+}
+
+function updateNavGrid(){
+  const pool=session.pool;
+  pool.forEach((q,i)=>{
+    const btn=$('qnav-'+i);
+    if(!btn) return;
+    // Determine state
+    const isCurrent=(i===session.idx);
+    const logEntry=session.log.find(l=>l.id===q.id);
+    const isFlaggedQ=flagged&&flagged.has(q.id);
+    
+    // Reset classes
+    btn.className='qnav-btn';
+    if(isCurrent) btn.classList.add('current');
+    else if(logEntry){
+      if(logEntry.skipped) btn.classList.add('skipped');
+      else if(logEntry.correct) btn.classList.add('answered');
+      else btn.classList.add('wrong');
+    }
+    if(isFlaggedQ) btn.classList.add('flagged');
+  });
+}
+
+// ═══ END QUIZ ═══
+function endQuiz(){
+  clearInterval(timerInt);
+  const total=session.pool.length;
+  const ok=session.log.filter(l=>l.correct).length;
+  const pct=total>0?(ok/total)*100:0;
+  const elapsed=Math.floor((Date.now()-session.startTime)/1000);
+  const d=load();
+  d.hist=d.hist||[];
+  d.hist.push({pct,ok,total,time:elapsed,ts:Date.now()});
+  if(d.hist.length>50) d.hist=d.hist.slice(-50);
+  d.weak=[...new Set(session.wrong)];
+  save(d);
+  const ring=$('ring-fg');
+  ring.style.stroke=pct>=80?'var(--green)':pct>=60?'var(--yellow)':'var(--red)';
+  setTimeout(()=>ring.style.strokeDashoffset=314-(pct/100*314),100);
+  $('r-pct').textContent=Math.round(pct)+'%';
+  $('r-frac').textContent=ok+'/'+total;
+  $('r-title').textContent=pct>=90?'🏆 Excellent!':pct>=75?'✓ Good work!':pct>=60?'📖 Keep studying':'❌ Needs work';
+  $('r-sub').textContent=`You answered ${ok} of ${total} questions correctly in ${fmt(elapsed)}.`;
+  $('r-ok').textContent=ok;
+  $('r-no').textContent=total-ok;
+  $('r-time').textContent=fmt(elapsed);
+  $('r-wc').textContent=d.weak.length;
+  renderHist('res-hist',d.hist);
+  showView('result');
+  initHome();
+  S.topics=null;
+}
+
+function retryAll(){startQuiz();}
+function retryWrong(){S.mode='weak';S.topics=null;startQuiz();}
+
+// ═══ REVIEW ═══
+function showView(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  $('v-'+v).classList.add('active');
+  if(v==='review') buildReview();
+}
+function buildReview(){
+  const list=$('rev-list');
+  list.innerHTML='';
+  const correct=session.log.filter(l=>l.correct);
+  const wrong=session.log.filter(l=>!l.correct);
+  function addSection(title,items){
+    if(!items.length)return;
+    const sec=document.createElement('div');
+    sec.className='rev-section';
+    sec.textContent=title;
+    list.appendChild(sec);
+    items.forEach(entry=>{
+      const q=Q.find(x=>x.id===entry.id);
+      if(!q)return;
+      const item=document.createElement('div');
+      item.className='rev-item '+(entry.correct?'ok':entry.partial?'partial':'err');
+      const qtxt=q.q.replace(/@@CODE@@[\s\S]*?@@ENDCODE@@/g,'[code]').split('\n')[0].substring(0,120);
+      let ansHtml='';
+      if(q.type==='mc'&&entry.chosen.length){
+        const c=entry.chosen[0];
+        ansHtml=`<div class="rev-ans ${entry.correct?'rev-ok':'rev-err'}">Your answer: ${esc(q.opts[c]||'—')}</div>`;
+        if(!entry.correct) ansHtml+=`<div class="rev-ans rev-ok">✓ Correct: ${esc(q.opts[q.ans])}</div>`;
+      } else if(q.type==='drag-order'){
+        ansHtml=`<div class="rev-ans rev-ok">✓ Correct order: ${q.ans.join(' → ')}</div>`;
+      } else if(q.type==='token-drag'){
+        ansHtml=`<div class="rev-ans rev-ok">✓ Correct: ${q.prefix}${q.ans.join(' ')}</div>`;
+      } else if(q.type==='checkbox'&&q.ans){
+        ansHtml=`<div class="rev-ans rev-ok">✓ Correct: ${q.ans.map(i=>q.opts[i]).join(', ')}</div>`;
+      }
+      item.innerHTML=`<div class="rev-q">${esc(qtxt)}</div>${ansHtml}<div class="rev-ex">${esc(q.ex)}</div>`;
+      list.appendChild(item);
+    });
+  }
+  addSection('✓ Correct ('+correct.length+')',correct);
+  addSection('✗ Wrong / Skipped ('+wrong.length+')',wrong);
+}
+
+// ═══ KEYBOARD ═══
+document.addEventListener('keydown',e=>{
+  if(!$('v-quiz').classList.contains('active'))return;
+  if((e.key==='ArrowRight'||e.key==='Enter')&&$('btn-next').style.display!=='none') nextQ();
+  if((e.key==='s'||e.key==='S')&&$('btn-skip').style.display!=='none') skipQ();
+});
+
+// ═══ INIT ═══
+initHome();
+</script>
+</body>
+</html>
